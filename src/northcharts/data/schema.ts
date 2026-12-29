@@ -40,7 +40,8 @@ const ArtefactSchema = z.object({
   }).strict(),
   style: z.object({
     title: Text(LIMITS.maxNameLength),
-    palette: z.enum(["indigo", "okabe-ito", "slate", "monochrome"]),
+    subtitle: Text(180).optional(),
+    palette: z.enum(["indigo", "okabe-ito", "slate", "monochrome", "tol-bright", "pastel"]),
     legend: z.boolean(),
     showValues: z.boolean(),
     trendline: z.boolean().optional(),
