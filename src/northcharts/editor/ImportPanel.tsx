@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { buildDatasetFromJson, buildDatasetFromText, type ImportResult } from "@/data/import/buildDataset";
+import { buildDatasetFromJson, buildDatasetFromJsonLines, buildDatasetFromText, type ImportResult } from "@/data/import/buildDataset";
 import type { Dataset } from "@/data/types";
 import { LIMITS } from "@/data/limits";
 
@@ -17,7 +17,7 @@ export function ImportPanel({ onImport, onClose }: Props) {
   const [result, setResult] = useState<ImportResult | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
 
-  const analyse = (source: string, format: "delimited" | "json" = "delimited") => {
+  const analyse = (source: string, format: "delimited" | "json" | "jsonl" = "delimited") => {
     setText(source);
     setFileError(null);
     if (!source.trim()) {
@@ -25,7 +25,7 @@ export function ImportPanel({ onImport, onClose }: Props) {
       return;
     }
     try {
-      setResult(format === "json" ? buildDatasetFromJson(source, name) : buildDatasetFromText(source, name));
+      setResult(format === "json" ? buildDatasetFromJson(source, name) : format === "jsonl" ? buildDatasetFromJsonLines(source, name) : buildDatasetFromText(source, name));
     } catch (error) {
       setResult(null);
       setFileError(error instanceof Error ? error.message : "The data could not be parsed.");
@@ -43,7 +43,8 @@ export function ImportPanel({ onImport, onClose }: Props) {
       const content = await file.text();
       const fileName = file.name.toLocaleLowerCase();
       if (!name.trim()) setName(file.name.replace(/\.[^.]+$/, ""));
-      analyse(content, fileName.endsWith(".json") ? "json" : "delimited");
+      const format = fileName.endsWith(".jsonl") || fileName.endsWith(".ndjson") ? "jsonl" : fileName.endsWith(".json") ? "json" : "delimited";
+      analyse(content, format);
     } catch {
       setFileError("The selected file could not be read.");
       setResult(null);
@@ -67,7 +68,7 @@ export function ImportPanel({ onImport, onClose }: Props) {
         </button>
       </div>
       <p className="status" style={{ margin: 0 }}>
-Paste from a spreadsheet (tabs are detected), or choose a CSV, TSV, text or JSON file. JSON imports expect an array of flat objects. The first row of delimited data must contain column names.
+Paste spreadsheet data or import CSV, TSV, JSON arrays, or JSON Lines (.jsonl / .ndjson). Nested JSON objects become dotted columns; arrays remain JSON text. The first row of delimited data must contain column names.
       </p>
       <div className="row">
         <label className="field" style={{ flex: 1 }}>
@@ -78,7 +79,7 @@ Paste from a spreadsheet (tabs are detected), or choose a CSV, TSV, text or JSON
           File
           <input
             type="file"
-            accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,text/plain,application/json"
+            accept=".csv,.tsv,.txt,.json,.jsonl,.ndjson,text/csv,text/tab-separated-values,text/plain,application/json"
             onChange={(e) => void onFile(e.target.files?.[0])}
           />
         </label>
@@ -90,7 +91,7 @@ Paste from a spreadsheet (tabs are detected), or choose a CSV, TSV, text or JSON
           rows={6}
           value={text}
           placeholder={"Product\tRevenue\nA\t45\nB\t30"}
-          onChange={(e) => analyse(e.target.value, /^\s*\[/.test(e.target.value) ? "json" : "delimited")}
+          onChange={(e) => { const value = e.target.value; const trimmed = value.trimStart(); const format = trimmed.startsWith("[") ? "json" : trimmed.startsWith("{") ? "jsonl" : "delimited"; analyse(value, format); }}
           style={{ fontFamily: "ui-monospace, Menlo, Consolas, monospace" }}
         />
       </label>
