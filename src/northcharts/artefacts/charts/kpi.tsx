@@ -13,7 +13,7 @@ export function describeKpi(input: RenderInput): string {
 /** One tile per metric, with its value and its share of the combined total. */
 export function renderKpi(input: RenderInput, size: Size): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const description = describeKpi(input);
   const total = points.reduce((sum, p) => sum + p.value, 0);
   const columns = Math.min(3, Math.max(1, points.length));
@@ -34,7 +34,7 @@ export function renderKpi(input: RenderInput, size: Size): ReactElement {
     >
       {accessibleChildren(style.title, description)}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {points.map((point, index) => {
         const col = index % columns;
         const row = Math.floor(index / columns);
