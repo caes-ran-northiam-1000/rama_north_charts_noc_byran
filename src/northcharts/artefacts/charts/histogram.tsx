@@ -20,7 +20,7 @@ export function describeHistogram(input: RenderInput): string {
 /** Bins the measure values and draws counts as adjacent bars with a zero baseline. */
 export function renderHistogram(input: RenderInput, size: Size): ReactElement {
   const { unit, style, axes } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const description = describeHistogram(input);
   const bins = histogramBins(input.points.map((p) => p.value));
   const maxCount = Math.max(1, ...bins.map((b) => b.count));
@@ -94,7 +94,7 @@ export function renderHistogram(input: RenderInput, size: Size): ReactElement {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="histogram">
       {accessibleChildren(style.title, description)}
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {elements}
     </svg>
   );
