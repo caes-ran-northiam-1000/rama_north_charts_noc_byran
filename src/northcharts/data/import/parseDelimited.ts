@@ -1,8 +1,9 @@
 /**
- * Parses CSV, TSV, or text copied from a spreadsheet (tab-separated).
+ * Parses CSV, TSV, or text copied from a spreadsheet.
  *
- * Handles quoted fields with embedded delimiters, quotes and newlines (RFC 4180),
- * CRLF and LF line endings, a UTF-8 byte-order mark, and blank lines.
+ * Handles quoted fields with embedded delimiters, escaped quotes and newlines,
+ * CRLF/LF line endings, a UTF-8 byte-order mark, and blank lines. Malformed
+ * quote placement is rejected rather than silently turning data into new cells.
  */
 export type Delimiter = "," | "\t" | ";";
 
@@ -14,7 +15,7 @@ export function detectDelimiter(text: string): Delimiter {
   for (const candidate of candidates) {
     const counts = firstLines.map((line) => countOutsideQuotes(line, candidate));
     if (counts.length === 0 || counts[0] === 0) continue;
-    const consistent = counts.every((c) => c === counts[0]) ? 1 : 0;
+    const consistent = counts.every((count) => count === counts[0]) ? 1 : 0;
     const score = counts[0] * 10 + consistent;
     if (score > bestScore) {
       best = candidate;
@@ -27,9 +28,13 @@ export function detectDelimiter(text: string): Delimiter {
 function countOutsideQuotes(line: string, delimiter: string): number {
   let inQuotes = false;
   let count = 0;
-  for (const ch of line) {
-    if (ch === '"') inQuotes = !inQuotes;
-    else if (ch === delimiter && !inQuotes) count += 1;
+  for (let index = 0; index < line.length; index += 1) {
+    if (line[index] === '"') {
+      if (inQuotes && line[index + 1] === '"') index += 1;
+      else inQuotes = !inQuotes;
+    } else if (line[index] === delimiter && !inQuotes) {
+      count += 1;
+    }
   }
   return count;
 }
@@ -40,41 +45,71 @@ export function parseDelimited(text: string, delimiter: Delimiter = detectDelimi
   let row: string[] = [];
   let field = "";
   let inQuotes = false;
+  let quoteClosed = false;
 
-  for (let i = 0; i < source.length; i += 1) {
-    const ch = source[i];
+  const finishField = () => {
+    row.push(field);
+    field = "";
+    quoteClosed = false;
+  };
+  const finishRow = () => {
+    finishField();
+    rows.push(row);
+    row = [];
+  };
+
+  for (let index = 0; index < source.length; index += 1) {
+    const character = source[index];
     if (inQuotes) {
-      if (ch === '"') {
-        if (source[i + 1] === '"') {
+      if (character === '"') {
+        if (source[index + 1] === '"') {
           field += '"';
-          i += 1;
+          index += 1;
         } else {
           inQuotes = false;
+          quoteClosed = true;
         }
       } else {
-        field += ch;
+        field += character;
       }
-    } else if (ch === '"') {
+      continue;
+    }
+
+    if (quoteClosed) {
+      if (character === delimiter) {
+        finishField();
+      } else if (character === "\n" || character === "\r") {
+        if (character === "\r" && source[index + 1] === "\n") index += 1;
+        finishRow();
+      } else if (/\s/.test(character)) {
+        continue;
+      } else {
+        throw new Error("Unexpected text after a quoted field. Put the delimiter or a line break after the closing quote.");
+      }
+      continue;
+    }
+
+    if (character === '"') {
+      if (field.length !== 0) {
+        throw new Error("A quote appeared inside an unquoted field. Wrap the entire field in quotes or remove the stray quote.");
+      }
       inQuotes = true;
-    } else if (ch === delimiter) {
-      row.push(field);
-      field = "";
-    } else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && source[i + 1] === "\n") i += 1;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = "";
+    } else if (character === delimiter) {
+      finishField();
+    } else if (character === "\n" || character === "\r") {
+      if (character === "\r" && source[index + 1] === "\n") index += 1;
+      finishRow();
     } else {
-      field += ch;
+      field += character;
     }
   }
+
   if (inQuotes) {
     throw new Error("The data contains an unclosed quoted field. Check that every opening quote has a matching closing quote.");
   }
-  if (field !== "" || row.length > 0) {
-    row.push(field);
+  if (field !== "" || row.length > 0 || quoteClosed) {
+    finishField();
     rows.push(row);
   }
-  return rows.filter((r) => !(r.length === 1 && r[0].trim() === ""));
+  return rows.filter((items) => !(items.length === 1 && items[0].trim() === ""));
 }
