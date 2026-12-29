@@ -18,16 +18,26 @@ export interface ImportResult {
 
 /** Parses a number that is written the way spreadsheets write it. */
 export function parseNumber(raw: string): number | null {
-  const cleaned = raw.trim().replace(/[\s\u00a0]/g, "").replace(/%$/, "");
+  let cleaned = raw.trim().replace(/[\u2212\uFE63\uFF0D]/g, "-");
   if (cleaned === "") return null;
-  // "1.234,5" (European) and "1,234.5" (English): the last separator is the decimal point.
+  // Currency symbols and separated ISO codes are presentation, not part of the value.
+  cleaned = cleaned.replace(/\p{Sc}/gu, "").replace(/^\s*[A-Z]{3}(?=\s|[0-9(])\s*/i, "").replace(/\s+[A-Z]{3}$/i, "").trim();
+  let negative = false;
+  if (cleaned.startsWith("(") && cleaned.endsWith(")")) {
+    negative = true;
+    cleaned = cleaned.slice(1, -1).trim().replace(/^[-+]/, "");
+  }
+  cleaned = cleaned.replace(/[\s\u00a0\u202f]/g, "").replace(/%$/, "");
+  if (cleaned === "") return null;
+
+  // "1.234,5" (European) and "1,234.5" (English): the last separator is decimal.
   let normalised = cleaned;
   const lastComma = cleaned.lastIndexOf(",");
   const lastDot = cleaned.lastIndexOf(".");
   if (lastComma > lastDot) normalised = cleaned.replace(/\./g, "").replace(",", ".");
   else normalised = cleaned.replace(/,/g, "");
   if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(normalised)) return null;
-  const value = Number(normalised);
+  const value = Number(normalised) * (negative ? -1 : 1);
   return Number.isFinite(value) ? value : null;
 }
 
