@@ -1393,3 +1393,31 @@
 @media (max-width: 760px) {
   .northcharts-native-workspace .project-board { grid-template-columns: 1fr; }
 }
+
+
+/* Query Lab: composable data-shaping operations */
+.northcharts-native-workspace .data-query-view { display: grid; gap: 12px; }
+.northcharts-native-workspace .data-query-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+.northcharts-native-workspace .data-query-grid .data-prepare-card { align-content: start; }
+.northcharts-native-workspace .data-query-grid .data-prepare-card .row { margin-top: 4px; }
+.northcharts-native-workspace .data-query-grid .data-prepare-card button.primary { justify-self: start; }
+.northcharts-native-workspace .data-query-grid .data-prepare-card p { min-height: 2.8em; }
+
+/* Export controls use the same compact language as the board toolbar. */
+.northcharts-native-workspace .northcharts-board-format select {
+  min-height: 30px;
+  padding: 5px 8px;
+  font-size: .7rem;
+}
+.northcharts-native-workspace .project-board-panel .panel-topline { align-items: center; flex-wrap: wrap; }
+.northcharts-native-workspace .project-board-panel .panel-topline > .row { justify-content: flex-end; }
+.northcharts-native-workspace .project-board-panel .panel-topline button { min-height: 31px; padding: 5px 10px; font-size: .7rem; }
+
+@media (max-width: 760px) {
+  .northcharts-native-workspace .data-query-grid { grid-template-columns: 1fr; }
+  .northcharts-native-workspace .data-query-grid .data-prepare-card p { min-height: 0; }
+}
