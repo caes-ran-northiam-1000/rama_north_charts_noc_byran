@@ -181,7 +181,7 @@ export interface DatasetFilter { fieldId: string; operator: FilterOperator; valu
 export type Aggregation = "sum" | "mean" | "median" | "min" | "max" | "count";
 export type JoinMode = "inner" | "left";
 
-const isEmpty = (value: CellValue | undefined): boolean => value === null || value === undefined || value === "";
+const isEmpty = (value: CellValue | undefined): value is null | undefined | "" => value === null || value === undefined || value === "";
 
 function compareValues(left: CellValue | undefined, right: string): number | null {
   if (typeof left === "number") {
