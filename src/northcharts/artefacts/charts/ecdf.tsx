@@ -11,7 +11,7 @@ export function describeEcdf(input: RenderInput): string {
 export function renderEcdf(input: RenderInput, size: Size): ReactElement {
   const values = input.points.map((point) => point.value).filter(Number.isFinite).sort((a, b) => a - b);
   const extent = boundedExtent(values, input.style.axisMin, input.style.axisMax, false);
-  const plot = plotSize(size, Boolean(input.style.title));
+  const plot = plotSize(size, Boolean(input.style.title || input.style.subtitle));
   const box = { x: 72, y: plot.top + 8, width: Math.max(1, size.width - 104), height: Math.max(1, plot.height - 64) };
   const x = (value: number) => box.x + ((value - extent.min) / (extent.max - extent.min)) * box.width;
   const y = (share: number) => box.y + (1 - share) * box.height;
@@ -41,5 +41,5 @@ export function renderEcdf(input: RenderInput, size: Size): ReactElement {
     elements.push(<path key="ecdf-area" d={`${commands.join(" ")} L ${x(values[values.length - 1])} ${y(0)} Z`} fill={seriesColour(input.style.palette, 0)} fillOpacity={0.08}/>);
   }
   const description = describeEcdf(input);
-  return <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="ecdf">{accessibleChildren(input.style.title, description)}<rect width={size.width} height={size.height} fill="#fff"/>{title(input.style.title, size.width)}{elements}</svg>;
+  return <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="ecdf">{accessibleChildren(input.style.title, description)}<rect width={size.width} height={size.height} fill="#fff"/>{title(input.style.title, size.width, input.style.subtitle)}{elements}</svg>;
 }
