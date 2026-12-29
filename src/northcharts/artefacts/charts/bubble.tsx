@@ -35,7 +35,7 @@ export function renderBubble(input: RenderInput, size: Size): ReactElement {
   const { style, axes } = input;
   const description = describeBubble(input);
   const items = toBubbles(input);
-  const box = frame(size, Boolean(style.title), { left: 66, bottom: 74 });
+  const box = frame(size, Boolean(style.title || style.subtitle), { left: 66, bottom: 74 });
   const elements: ReactElement[] = [];
 
   if (items.length === 0) {
@@ -84,7 +84,7 @@ export function renderBubble(input: RenderInput, size: Size): ReactElement {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="bubble">
       {accessibleChildren(style.title, description)}
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {elements}
     </svg>
   );
