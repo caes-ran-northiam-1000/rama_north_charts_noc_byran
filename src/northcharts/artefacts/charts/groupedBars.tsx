@@ -40,7 +40,7 @@ export function describeGroupedBars(input: RenderInput, mode: Mode): string {
 export function renderGroupedBars(input: RenderInput, size: Size, mode: Mode): ReactElement {
   const { categories, series, cells } = prepare(input);
   const { style, unit } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const left = 62;
   const bottom = 66;
   const box = { x: left, y: plot.top + 7, width: Math.max(1, size.width - left - 28), height: Math.max(1, plot.height - bottom) };
@@ -98,6 +98,6 @@ export function renderGroupedBars(input: RenderInput, size: Size, mode: Mode): R
   }) : [];
   const description = describeGroupedBars(input, mode);
   return <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact={mode === "grouped" ? "bar-grouped" : "bar-stacked"}>
-    {accessibleChildren(style.title, description)}<rect width={size.width} height={size.height} fill="#ffffff"/>{title(style.title, size.width)}{elements}{legend}
+    {accessibleChildren(style.title, description)}<rect width={size.width} height={size.height} fill="#ffffff"/>{title(style.title, size.width, style.subtitle)}{elements}{legend}
   </svg>;
 }
