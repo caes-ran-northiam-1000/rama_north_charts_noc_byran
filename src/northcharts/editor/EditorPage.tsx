@@ -461,7 +461,7 @@ function Workspace({ detail, workspaceActions, closeAction, canInsertIntoNote, o
                 </select>
               </label>
             ) : null}
-            {dataset ? <DataStudioPanel dataset={dataset} cellIssues={cellIssues} datasetIndex={datasetIndex} onChange={history.edit} onAddChart={openAddArtefact} onNotify={notify} /> : <div className="empty-data"><strong>No dataset yet</strong><p>Import CSV, TSV, JSON or paste spreadsheet data to begin.</p><button type="button" className="primary" onClick={() => setShowImport(true)}>Import a dataset</button></div>}
+            {dataset ? <DataStudioPanel dataset={dataset} datasets={doc.datasets} cellIssues={cellIssues} datasetIndex={datasetIndex} onChange={history.edit} onAddChart={openAddArtefact} onCreateDataset={importDataset} onNotify={notify} /> : <div className="empty-data"><strong>No dataset yet</strong><p>Import CSV, TSV, JSON or paste spreadsheet data to begin.</p><button type="button" className="primary" onClick={() => setShowImport(true)}>Import a dataset</button></div>}
           </section>
           </>}
         </div>
