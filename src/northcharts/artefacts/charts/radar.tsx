@@ -10,7 +10,7 @@ export function describeRadar(input: RenderInput): string {
 
 export function renderRadar(input: RenderInput, size: Size): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const cx = size.width / 2;
   const cy = plot.top + plot.height / 2 + 4;
   const radius = Math.max(36, Math.min(size.width * 0.31, plot.height * 0.36));
@@ -27,7 +27,7 @@ export function renderRadar(input: RenderInput, size: Size): ReactElement {
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={describeRadar(input)} data-artefact="radar">
       {accessibleChildren(style.title, describeRadar(input))}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {[0.25, 0.5, 0.75, 1].map((ratio) => (
         <polygon key={ratio} points={points.map((_, index) => {
           const at = polar(cx, cy, radius * ratio, angleFor(index));
