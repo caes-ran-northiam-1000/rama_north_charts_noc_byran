@@ -54,7 +54,7 @@ export function renderScatter(input: RenderInput, size: Size): ReactElement {
   const { style, axes } = input;
   const description = describeScatter(input);
   const pts = toXY(input);
-  const box = frame(size, Boolean(style.title), { left: 66, bottom: 62 });
+  const box = frame(size, Boolean(style.title || style.subtitle), { left: 66, bottom: 62 });
   const elements: ReactElement[] = [];
 
   if (pts.length === 0) {
@@ -103,7 +103,7 @@ export function renderScatter(input: RenderInput, size: Size): ReactElement {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="scatter">
       {accessibleChildren(style.title, description)}
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {elements}
     </svg>
   );
