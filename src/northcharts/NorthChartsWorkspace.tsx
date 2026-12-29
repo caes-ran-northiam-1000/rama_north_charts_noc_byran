@@ -279,6 +279,7 @@ export default function NorthChartsWorkspace({
       if (file.size > 50 * 1024 * 1024) throw new Error("This JSON file is larger than the 50 MB import limit.");
       const parsed: unknown = JSON.parse(await file.text());
       if (parsed && typeof parsed === "object" && (parsed as { format?: string }).format === "northcharts.backup") {
+        if (!(await saveBeforeSwitch())) return;
         const result = await projectsApi.importBackup(parsed);
         const rows = await refreshProjects();
         if (result.projectsImported > 0 && rows.length) setActiveProjectId(rows[0].id);
