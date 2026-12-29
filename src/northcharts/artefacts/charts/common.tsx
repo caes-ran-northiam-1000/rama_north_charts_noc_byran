@@ -3,18 +3,21 @@ import { formatNumber, type Size } from "../geometry";
 import type { RenderInput } from "../types";
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-export const HEADER_HEIGHT = 44;
+export const HEADER_HEIGHT = 56;
 export const TEXT_MUTED = "#5b6470";
 export const TEXT = "#1b1f24";
 export const GRID = "#e4e7ec";
 
-/** Title row shared by every chart. Empty titles are omitted rather than drawn blank. */
-export function title(text: string, width: number): ReactElement | null {
-  if (!text.trim()) return null;
+/** A compact editorial header shared by charts; optional subtitles remain part of the SVG export. */
+export function title(text: string, width: number, subtitle?: string): ReactElement | null {
+  const heading = text.trim();
+  const subheading = subtitle?.trim();
+  if (!heading && !subheading) return null;
   return (
-    <text x={width / 2} y={28} textAnchor="middle" fontFamily={FONT} fontSize={18} fontWeight={600} fill={TEXT}>
-      {text}
-    </text>
+    <g>
+      {heading ? <text x={width / 2} y={25} textAnchor="middle" fontFamily={FONT} fontSize={18} fontWeight={600} fill={TEXT}>{heading}</text> : null}
+      {subheading ? <text x={width / 2} y={heading ? 47 : 30} textAnchor="middle" fontFamily={FONT} fontSize={11} fill={TEXT_MUTED}>{subheading}</text> : null}
+    </g>
   );
 }
 
