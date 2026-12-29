@@ -46,6 +46,7 @@ try {
   assert.equal(parseNumber("−£250.00"), -250);
   assert.equal(parseNumber("EUR 2.500,25"), 2500.25);
   assert.equal(parseNumber("42.5%"), 42.5);
+  assert.equal(parseNumber("12 kg"), null);
   assert.equal(parseNumber("not numeric"), null);
 
   const source = [
