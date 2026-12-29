@@ -33,8 +33,9 @@ export function DataTable({ dataset, cellIssues, onChange, datasetIndex }: Props
     const sign = sortDirection === "asc" ? 1 : -1;
     return filtered.sort((a, b) => {
       const left = a.values[sortField]; const right = b.values[sortField];
-      if (left === null || left === undefined || left === "") return 1;
-      if (right === null || right === undefined || right === "") return -1;
+      const leftMissing = left === null || left === undefined || left === "";
+      const rightMissing = right === null || right === undefined || right === "";
+      if (leftMissing || rightMissing) return leftMissing === rightMissing ? 0 : leftMissing ? 1 : -1;
       if (typeof left === "number" && typeof right === "number") return (left - right) * sign;
       return String(left).localeCompare(String(right), "en-US", { numeric: true, sensitivity: "base" }) * sign;
     });
