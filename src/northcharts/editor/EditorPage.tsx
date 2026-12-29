@@ -9,7 +9,7 @@ import { hasErrors, validateArtefact, type Issue } from "@/data/validation";
 import { buildRenderInput, validationOptionsFor } from "@/artefacts/input";
 import { defaultMapping, remapMapping } from "@/artefacts/mapping";
 import { datasetToCsv, plottedDataCsv } from "@/export/csv";
-import { downloadText, safeFilename, serialiseSvg } from "@/export/svg";
+import { composeSvgBoard, downloadBlob, downloadText, safeFilename, serialiseSvg } from "@/export/svg";
 import { svgToPngBlob } from "@/export/raster";
 import { useDocumentHistory } from "./useDocumentHistory";
 import { useProjectSync } from "./useProjectSync";
@@ -103,11 +103,13 @@ function Workspace({ detail, workspaceActions, closeAction, canInsertIntoNote, o
   const writeLastValid = useCallback((element: ReactElement) => { lastValid.current = { key: previewKey, element }; }, [previewKey]);
   const preview = usePreview(selected, selectedDataset, lastValid, previewKey, writeLastValid);
   const previewRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
   const [exportMessage, setExportMessage] = useState<{ id: number; text: string } | null>(null);
   const exportMessageId = useRef(0);
   const notify = (text: string) => setExportMessage({ id: ++exportMessageId.current, text });
   const [reloading, setReloading] = useState(false);
   const [insertFormat, setInsertFormat] = useState<"svg" | "png" | "pdf" | "json">("png");
+  const [boardExportFormat, setBoardExportFormat] = useState<"svg" | "png" | "pdf">("pdf");
   const [insertBusy, setInsertBusy] = useState(false);
 
   useEffect(() => {
@@ -330,6 +332,29 @@ function Workspace({ detail, workspaceActions, closeAction, canInsertIntoNote, o
     notify("Dataset CSV exported.");
   };
   /** The numbers behind the selected figure, plus any statistics it derived, so a figure can be audited. */
+  const exportBoard = async () => {
+    try {
+      const charts = Array.from(boardRef.current?.querySelectorAll("svg") ?? []);
+      const board = composeSvgBoard(charts, doc.name);
+      const serialized = serialiseSvg(board);
+      const width = Number(board.getAttribute("width"));
+      const height = Number(board.getAttribute("height"));
+      let blob: Blob;
+      if (boardExportFormat === "svg") {
+        blob = new Blob([serialized], { type: "image/svg+xml;charset=utf-8" });
+      } else if (boardExportFormat === "png") {
+        blob = await svgToPngBlob(serialized, width, height, 2);
+      } else {
+        const { svgToPdfBlob } = await import("@/export/pdf");
+        blob = await svgToPdfBlob(board, width, height);
+      }
+      downloadBlob(safeFilename(doc.name + " board", boardExportFormat), blob);
+      notify("Project board exported as " + boardExportFormat.toUpperCase() + ".");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "The project board could not be exported.");
+    }
+  };
+
   const exportPlottedCsv = () => {
     if (!selected || !selectedDataset) return notify("Select a chart before exporting its data.");
     const definition = getArtefact(selected.type);
@@ -437,8 +462,15 @@ function Workspace({ detail, workspaceActions, closeAction, canInsertIntoNote, o
         <div className="editor-center-column">
           {viewMode === "board" ? (
             <section className="panel project-board-panel" aria-label="Project chart board">
-              <div className="panel-topline"><div><span className="eyebrow">PROJECT OVERVIEW</span><h2>Chart board</h2></div><span className="status">{doc.artefacts.length} visual{doc.artefacts.length === 1 ? "" : "s"}</span></div>
-              <ProjectBoard artefacts={doc.artefacts} datasets={doc.datasets} onOpen={(id) => { const target = doc.artefacts.find((item) => item.id === id); setSelectedId(id); if (target) setActiveDatasetId(target.datasetId); setViewMode("editor"); }} />
+              <div className="panel-topline">
+                <div><span className="eyebrow">PROJECT OVERVIEW</span><h2>Chart board</h2></div>
+                <div className="row">
+                  <span className="status">{doc.artefacts.length} visual{doc.artefacts.length === 1 ? "" : "s"}</span>
+                  <label className="northcharts-board-format"><span className="visually-hidden">Board export format</span><select aria-label="Board export format" value={boardExportFormat} onChange={(event) => setBoardExportFormat(event.target.value as typeof boardExportFormat)}><option value="pdf">PDF</option><option value="png">PNG</option><option value="svg">SVG</option></select></label>
+                  <button type="button" className="primary" onClick={() => void exportBoard()}>Export board</button>
+                </div>
+              </div>
+              <div ref={boardRef}><ProjectBoard artefacts={doc.artefacts} datasets={doc.datasets} onOpen={(id) => { const target = doc.artefacts.find((item) => item.id === id); setSelectedId(id); if (target) setActiveDatasetId(target.datasetId); setViewMode("editor"); }} /></div>
             </section>
           ) : <>
           <section className="panel preview-panel" aria-label="Live chart preview">
