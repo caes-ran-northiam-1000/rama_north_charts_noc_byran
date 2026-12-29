@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "NorthCharts — Data visualisation workspace",
+  "short_name": "NorthCharts",
+  "description": "A local-first workspace for preparing data and creating clear, expressive visualisations.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f8fd",
+  "theme_color": "#f5f8fd",
+  "icons": [
+    {
+      "src": "/northcharts.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
