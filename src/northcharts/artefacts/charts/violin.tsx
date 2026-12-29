@@ -30,7 +30,7 @@ export function renderViolin(input: RenderInput, size: Size): ReactElement {
   const groups = distributions(input);
   const all = groups.flatMap((group) => group.values);
   const extent = boundedExtent(all, style.axisMin, style.axisMax, false);
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const box = { x: 64, y: plot.top + 8, width: Math.max(1, size.width - 92), height: Math.max(1, plot.height - 68) };
   const y = (value: number) => box.y + ((extent.max - value) / (extent.max - extent.min)) * box.height;
   const xSlot = box.width / Math.max(1, groups.length);
@@ -60,5 +60,5 @@ export function renderViolin(input: RenderInput, size: Size): ReactElement {
     elements.push(<g key={group.label}><path d={path} fill={seriesColour(style.palette, index)} fillOpacity={0.28} stroke={seriesColour(style.palette, index)} strokeWidth={1.6}><title>{`${group.label}: n=${group.values.length}, median=${formatNumber(median, unit)}`}</title></path><line x1={centreX} x2={centreX} y1={y(min)} y2={y(max)} stroke={seriesColour(style.palette, index)} strokeWidth={1.2}/><line x1={centreX - 7} x2={centreX + 7} y1={y(q1)} y2={y(q1)} stroke={TEXT} strokeWidth={2}/><line x1={centreX - 7} x2={centreX + 7} y1={y(q3)} y2={y(q3)} stroke={TEXT} strokeWidth={2}/><circle cx={centreX} cy={y(median)} r={3.2} fill={TEXT}/>{style.showValues ? <text x={centreX} y={y(median) - 9} textAnchor="middle" fontFamily={FONT} fontSize={10} fill={TEXT}>{formatNumber(median, unit)}</text> : null}<text x={centreX} y={box.y + box.height + 19} textAnchor="middle" fontFamily={FONT} fontSize={10} fill={TEXT}><title>{group.label}</title>{truncate(group.label, Math.max(4, Math.floor(xSlot / 7)))}</text></g>);
   });
   const description = describeViolin(input);
-  return <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="violin">{accessibleChildren(style.title, description)}<rect width={size.width} height={size.height} fill="#fff"/>{title(style.title, size.width)}{elements}</svg>;
+  return <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="violin">{accessibleChildren(style.title, description)}<rect width={size.width} height={size.height} fill="#fff"/>{title(style.title, size.width, style.subtitle)}{elements}</svg>;
 }
