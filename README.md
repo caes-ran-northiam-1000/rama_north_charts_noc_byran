@@ -1,0 +1,57 @@
+# NorthCharts
+
+NorthCharts is a standalone, local-first workspace for turning tabular data into clear, carefully composed visualisations. The existing chart engine remains the centre of the application: chart renderers are deterministic React-to-SVG functions, and the same figure is used for preview and export.
+
+## Run the app
+
+Requirements: Node.js 20.19+ or 22.12+.
+
+```sh
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite (normally `http://127.0.0.1:5173`).
+
+Create a production build with:
+
+```sh
+npm run build
+npm run preview
+```
+
+## Local-first behaviour
+
+Projects and named versions are stored in this browser profile using browser storage. The standalone app does not require a North1000 host shell or a remote account. Your data is not sent to a NorthCharts service by the standalone workspace.
+
+Use the project menu to export project JSON regularly. A JSON export is the portable backup to move a project to another browser or machine. Browser storage can be cleared by browser settings, private browsing sessions, profile resets, or device failure; it is not a substitute for backups.
+
+The app shell is installable on supported browsers and caches its static assets for offline reopening after the first successful visit. All project editing and chart rendering operate locally. Browser storage availability and quota remain browser-dependent.
+
+## Data and charts
+
+- 28 registered chart types, grouped by analytical purpose.
+- CSV, TSV, pasted delimited text, and flat-object JSON import.
+- Data table, field profiling, data-quality checks, safe calculated columns, and reversible preparation actions.
+- Deterministic chart recommendations and descriptive dataset insights.
+- Multi-chart project board for seeing all project visuals together.
+- Project versions, undo/redo, autosave, portable project JSON, and CSV/SVG/PNG/PDF export.
+
+Nested JSON, XLSX/ODS workbooks, external data connectors, and true multi-page reports are not included yet; they are documented in the roadmap.
+
+## Development checks
+
+```sh
+npm run typecheck
+npm run verify
+npm run build
+```
+
+The verification script bundles and exercises the real data-import, preparation, profiling, insight, and recommendation modules. The GitHub Actions workflow runs the checks on pushes and pull requests.
+
+## Source layout
+
+- `src/main.tsx` — standalone React entry and error boundary.
+- `src/northcharts/` — application workspace, editor, data model, charts, history, and export engine.
+- `public/sw.js` — offline app-shell caching only; it does not sync or transmit project data.
+- `src/northcharts/ROADMAP.md` — product expansion roadmap and guiding principles.
