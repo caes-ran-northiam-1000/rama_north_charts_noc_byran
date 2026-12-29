@@ -22,6 +22,14 @@ export const PALETTES: Record<PaletteId, { label: string; colours: readonly stri
     label: "Monochrome",
     colours: ["#111827", "#374151", "#6B7280", "#9CA3AF", "#4B5563", "#1F2937", "#D1D5DB", "#525252"],
   },
+  "tol-bright": {
+    label: "Tol bright",
+    colours: ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB", "#000000"],
+  },
+  pastel: {
+    label: "Pastel",
+    colours: ["#8FB8DE", "#F2A6A6", "#A8CFA8", "#E8D28B", "#B9A6D8", "#7EC9C1", "#E5A6CB", "#A7A7A7"],
+  },
 };
 
 export function seriesColour(palette: PaletteId, index: number): string {
