@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ArtefactTypeId, CellValue, Dataset, ProjectDocument } from "@/data/types";
 import { newId } from "@/data/samples";
 import { datasetQuality, profileDataset } from "@/data/profile";
@@ -48,6 +48,23 @@ export function DataStudioPanel({ dataset, datasets, cellIssues, datasetIndex, o
   const insights = useMemo(() => analyseDataset(dataset), [dataset]);
   const suggestions = useMemo(() => recommendCharts(dataset), [dataset]);
   const field = dataset.fields.find((candidate) => candidate.id === fieldId) ?? dataset.fields[0];
+  useEffect(() => {
+    const categories = dataset.fields.filter((item) => item.role === "category");
+    const measures = dataset.fields.filter((item) => item.role === "measure");
+    setFieldId(dataset.fields[0]?.id ?? "");
+    setReplacement(dataset.fields[0]?.role === "measure" ? "0" : "Unknown");
+    setFilterFieldId(dataset.fields[0]?.id ?? "");
+    setFilterValue("");
+    setGroupFieldId(categories[0]?.id ?? "");
+    setSummaryMeasureId(measures[0]?.id ?? "");
+    setPivotRowId(categories[0]?.id ?? "");
+    setPivotColumnId(categories[1]?.id ?? "");
+    setPivotMeasureId(measures[0]?.id ?? "");
+    setJoinLeftKeyId(dataset.fields[0]?.id ?? "");
+    setJoinDatasetId(datasets.find((item) => item.id !== dataset.id)?.id ?? "");
+    setJoinRightKeyId("");
+    setDerivedName(dataset.name + " — filtered");
+  }, [dataset.id]);
   const categoryFields = dataset.fields.filter((item) => item.role === "category");
   const measureFields = dataset.fields.filter((item) => item.role === "measure");
   const otherDatasets = datasets.filter((item) => item.id !== dataset.id);
@@ -192,7 +209,7 @@ export function DataStudioPanel({ dataset, datasets, cellIssues, datasetIndex, o
         <section className="data-prepare-card">
           <h3>Pivot matrix</h3>
           <p>Turn two categorical dimensions into a cross-tab, ready for a heatmap or matrix chart.</p>
-          <label className="field">Rows<select value={pivotRowId} onChange={(event) => setPivotRowId(event.target.value)}>{categoryFields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="field">Rows<select value={pivotRowId} onChange={(event) => { setPivotRowId(event.target.value); setPivotColumnId(categoryFields.find((item) => item.id !== event.target.value)?.id ?? ""); }}>{categoryFields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <label className="field">Columns<select value={pivotColumnId} onChange={(event) => setPivotColumnId(event.target.value)}>{categoryFields.filter((item) => item.id !== pivotRowId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <label className="field">Values<select value={pivotMeasureId} onChange={(event) => setPivotMeasureId(event.target.value)}>{measureFields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <button type="button" className="primary" onClick={runPivot} disabled={categoryFields.length < 2 || !measureFields.length || pivotRowId === pivotColumnId}>Create pivot dataset</button>
@@ -200,8 +217,8 @@ export function DataStudioPanel({ dataset, datasets, cellIssues, datasetIndex, o
         <section className="data-prepare-card">
           <h3>Join another dataset</h3>
           <p>Combine records by matching keys. Duplicate matches are preserved; unmatched rows can be retained.</p>
-          <label className="field">Other dataset<select value={joinDataset?.id ?? ""} onChange={(event) => { setJoinDatasetId(event.target.value); setJoinRightKeyId(""); }}>{otherDatasets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <label className="field">This dataset key<select value={joinLeftKeyId} onChange={(event) => { setJoinLeftKeyId(event.target.value); setJoinRightKeyId(""); }}>{dataset.fields.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.role})</option>)}</select></label>
+          <label className="field">Other dataset<select value={joinDataset?.id ?? ""} onChange={(event) => { const next = otherDatasets.find((item) => item.id === event.target.value); const role = dataset.fields.find((item) => item.id === joinLeftKeyId)?.role; setJoinDatasetId(event.target.value); setJoinRightKeyId(next?.fields.find((item) => item.role === role)?.id ?? ""); }}>{otherDatasets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="field">This dataset key<select value={joinLeftKeyId} onChange={(event) => { const role = dataset.fields.find((item) => item.id === event.target.value)?.role; setJoinLeftKeyId(event.target.value); setJoinRightKeyId(joinDataset?.fields.find((item) => item.role === role)?.id ?? ""); }}>{dataset.fields.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.role})</option>)}</select></label>
           <label className="field">Other dataset key<select value={joinRightKeyId} onChange={(event) => setJoinRightKeyId(event.target.value)}>{compatibleJoinFields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <label className="field">Join type<select value={joinMode} onChange={(event) => setJoinMode(event.target.value as JoinMode)}><option value="left">Left join (keep all this dataset's rows)</option><option value="inner">Inner join (matched rows only)</option></select></label>
           <button type="button" className="primary" onClick={runJoin} disabled={!joinDataset || !joinRightKeyId}>Create joined dataset</button>
