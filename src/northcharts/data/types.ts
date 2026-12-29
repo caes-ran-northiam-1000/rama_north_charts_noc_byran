@@ -43,10 +43,12 @@ export const ARTEFACT_TYPE_IDS = [
 
 export type ArtefactTypeId = (typeof ARTEFACT_TYPE_IDS)[number];
 
-export type PaletteId = "indigo" | "okabe-ito" | "slate" | "monochrome";
+export type PaletteId = "indigo" | "okabe-ito" | "slate" | "monochrome" | "tol-bright" | "pastel";
 
 export interface ArtefactStyle {
   title: string;
+  /** Optional editorial context displayed directly below the chart title. */
+  subtitle?: string;
   palette: PaletteId;
   legend: boolean;
   showValues: boolean;
