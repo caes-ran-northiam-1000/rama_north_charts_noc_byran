@@ -34,7 +34,7 @@ export function renderPareto(input: RenderInput, size: Size): ReactElement {
   const { style, axes } = input;
   const description = describePareto(input);
   const items = paretoItems(input);
-  const box = frame(size, Boolean(style.title), { left: 66, right: 60, bottom: 66 });
+  const box = frame(size, Boolean(style.title || style.subtitle), { left: 66, right: 60, bottom: 66 });
   const elements: ReactElement[] = [];
 
   if (items.length === 0) {
@@ -97,7 +97,7 @@ export function renderPareto(input: RenderInput, size: Size): ReactElement {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="pareto">
       {accessibleChildren(style.title, description)}
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {elements}
     </svg>
   );
