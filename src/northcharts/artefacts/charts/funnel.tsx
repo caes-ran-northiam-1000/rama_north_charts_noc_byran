@@ -11,7 +11,7 @@ export function describeFunnel(input: RenderInput): string {
 /** Ordered stage bars; their widths encode each stage's value against the largest stage. */
 export function renderFunnel(input: RenderInput, size: Size): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const visiblePoints = points.slice(0, 12);
   const max = niceCeiling(Math.max(0, ...visiblePoints.map((point) => point.value)));
   const rowHeight = Math.min(48, (plot.height - 38) / Math.max(visiblePoints.length, 1));
@@ -24,7 +24,7 @@ export function renderFunnel(input: RenderInput, size: Size): ReactElement {
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={describeFunnel(input)} data-artefact="funnel">
       {accessibleChildren(style.title, describeFunnel(input))}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {visiblePoints.map((point, index) => {
         const width = Math.max(12, (point.value / max) * maxWidth);
         const y = startY + index * rowHeight;
