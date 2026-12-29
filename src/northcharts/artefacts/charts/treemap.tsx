@@ -42,7 +42,7 @@ export function describeTreemap(input: RenderInput): string {
 
 export function renderTreemap(input: RenderInput, size: Size): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const margin = 12;
   const gap = 3;
   const rects = layout(points, margin, plot.top + 8, size.width - margin * 2, plot.height - 16, points.map((_, index) => index).sort((a, b) => points[b].value - points[a].value), true);
@@ -51,7 +51,7 @@ export function renderTreemap(input: RenderInput, size: Size): ReactElement {
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={describeTreemap(input)} data-artefact="treemap">
       {accessibleChildren(style.title, describeTreemap(input))}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {rects.map((rect) => {
         const point = points[rect.index];
         const innerX = rect.x + gap;
