@@ -44,7 +44,7 @@ interface Props {
   artefact: Artefact | undefined;
   dataset: Dataset | undefined;
   result: PreviewResult;
-  containerRef: RefObject<HTMLDivElement>;
+  containerRef: RefObject<HTMLDivElement | null>;
 }
 
 export function Preview({ artefact, dataset, result, containerRef }: Props) {
