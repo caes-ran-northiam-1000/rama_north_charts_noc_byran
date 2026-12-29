@@ -21,7 +21,7 @@ export function parseNumber(raw: string): number | null {
   let cleaned = raw.trim().replace(/[\u2212\uFE63\uFF0D]/g, "-");
   if (cleaned === "") return null;
   // Currency symbols and separated ISO codes are presentation, not part of the value.
-  cleaned = cleaned.replace(/\p{Sc}/gu, "").replace(/^\s*[A-Z]{3}(?=\s|[0-9(])\s*/i, "").replace(/\s+[A-Z]{3}$/i, "").trim();
+  cleaned = cleaned.replace(/\p{Sc}/gu, "").replace(/^(?:USD|EUR|GBP|JPY|CNY|INR|NPR|CAD|AUD|CHF|SGD|HKD|NZD|SEK|NOK|DKK|PLN|TRY|ZAR|AED|SAR|KRW|THB|IDR|MYR|PHP|BRL|MXN|RUB|UAH)(?=\s|[0-9(])\s*/i, "").replace(/\s+(?:USD|EUR|GBP|JPY|CNY|INR|NPR|CAD|AUD|CHF|SGD|HKD|NZD|SEK|NOK|DKK|PLN|TRY|ZAR|AED|SAR|KRW|THB|IDR|MYR|PHP|BRL|MXN|RUB|UAH)$/i, "").trim();
   let negative = false;
   if (cleaned.startsWith("(") && cleaned.endsWith(")")) {
     negative = true;
