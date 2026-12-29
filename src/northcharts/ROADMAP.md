@@ -2,33 +2,33 @@
 
 This roadmap is grounded in the current module: a local-first React/TypeScript chart workspace with a deterministic SVG renderer, 28 registered chart types, dataset import and preparation, document history, and project JSON/CSV/SVG/PNG/PDF export.
 
-## Delivered in the current upgrade
+## Delivered through the current upgrade
 
-The standalone entry point, Node/Vite toolchain, installable manifest, app-shell service worker, and browser-local project storage are now part of the repository root. CI also renders every registered chart from its sample dataset twice and checks deterministic SVG output and accessible titles.
+1. **Standalone local-first application** — launch NorthCharts without a host shell, install it on supported browsers and reopen its cached app shell offline.
+2. **Project board** — see every project chart in a responsive grid and jump directly into its editor.
+3. **Automatic dataset insights** — missingness, duplicates, potential IQR outliers, category concentration and strong pairwise associations with transparent thresholds.
+4. **Reliable table sorting and delimited parsing** — stable blank ordering and actionable CSV/TSV quote errors.
+5. **International numeric import** — common currency symbols/codes, accounting negatives, Unicode minus signs and decimal/grouping conventions.
+6. **IndexedDB and workspace backups** — automatic localStorage migration, all-project/all-version backup, merge restore and per-project size checks.
+7. **Query Lab** — filtering, grouped aggregation, pivot datasets, and left/inner joins that preserve source datasets and participate in undo/redo.
+8. **Structured JSON import** — JSON Lines / NDJSON and dotted-column flattening for nested objects, with arrays retained as JSON text.
+9. **Editorial chart styling and publishing** — per-chart subtitles, Tol bright and pastel palettes, and combined project-board SVG/PNG/PDF exports.
 
-1. **Standalone local-first app + project board** — launch NorthCharts without a host shell, install it on supported browsers, reopen its cached app shell offline, see every project chart in a responsive grid, and jump directly into editing any chart.
-2. **Automatic dataset insights** — surface missingness, exact duplicate rows, potential IQR outliers, category concentration, and strong pairwise associations with transparent thresholds.
-3. **Reliable table sorting** — share one comparator across the table preview and data-preparation actions, keeping blanks consistently at the bottom in either direction.
-4. **Stricter delimited-data parsing** — reject malformed quote placement and trailing characters after quoted cells with actionable errors.
-5. **More forgiving numeric import** — support common currency prefixes/suffixes, accounting negatives, Unicode minus signs, and decimal/grouping conventions.
+The app's verification suite now runs the data pipeline and renders all 28 registered chart types from sample data, checking deterministic SVG output, accessibility titles and invalid numeric strings.
 
-## Recommended expansion sequence
+## Recommended next development sequence
 
-6. **Spreadsheet import (XLSX/ODS)** — preserve sheet selection, headers, dates, formulas-as-values, and per-sheet previews without silently discarding formatting-sensitive values.
-7. **JSON Lines and nested JSON shaping** — import newline-delimited objects and provide a guided flatten/expand step for nested structures.
-8. **Data connectors** — read-only adapters for local files, SQL databases, APIs, and cloud warehouses, with explicit refresh and credential boundaries.
-9. **Query and transform workspace** — a visible, reproducible pipeline for filter, group, aggregate, join, pivot, unpivot, and calculated columns.
-10. **Pivot tables** — drag-and-drop row, column, value, and aggregation roles with totals and drill-through to source rows.
-11. **Date-aware axes** — true chronological scales, time-zone-safe parsing, interval selection, fiscal calendars, and gap-aware aggregation.
-12. **Small multiples and faceting** — repeat one chart definition across a category or series while keeping axes and scales comparable.
-13. **Linked chart interactions** — brushing, cross-filtering, hover coordination, and selection shared across a board.
-14. **Annotations and reference layers** — notes, thresholds, event markers, bands, labels, and uncertainty overlays that remain editable and export cleanly.
-15. **Chart composition controls** — board sizing, alignment, spacing, grid layouts, shared legends, and saved view arrangements.
-16. **Publication-quality export** — full-project multi-page PDF, SVG board export, transparent PNG, DPI/size controls, and font embedding options.
-17. **Chart accessibility review** — contrast checks, keyboard inspection, screen-reader summaries, long-description editing, and export-time accessibility validation.
-18. **Style system** — saved themes, semantic colour roles, accessible palette previews, typography controls, and per-project design tokens.
-19. **Large-data rendering** — worker-based transforms, progressive previews, sampling strategies, aggregation, and explicit row/point budgets.
-20. **Durable local recovery and collaboration** — IndexedDB draft journaling, crash recovery, snapshots/diffs, optional sync, and conflict-aware shared editing.
+10. **Spreadsheet import (XLSX/ODS)** — sheet selection, header/date preservation, formula values and per-sheet previews.
+11. **Data connectors** — opt-in read-only adapters for local files, SQL databases, REST APIs and warehouses with explicit credential boundaries.
+12. **Reproducible transform pipelines** — saved multi-step operations, unpivot, column selection/renaming, aggregation history and replay.
+13. **Full pivot tables** — drag-and-drop rows, columns, measures, totals and drill-through to source records.
+14. **Date-aware axes** — true chronological scales, time-zone-safe parsing, fiscal calendars and gap-aware aggregation.
+15. **Small multiples and faceting** — repeat chart definitions by category or series while keeping scales comparable.
+16. **Linked chart interactions** — brushing, cross-filtering, coordinated hover and shared selections.
+17. **Annotations and reference layers** — notes, thresholds, event markers, bands, labels and uncertainty overlays.
+18. **Report composition** — saved board layouts, resizable panels, grid positioning, shared legends and multi-page report export.
+19. **Accessibility and design systems** — contrast review, keyboard chart inspection, long descriptions, saved themes, semantic colours and typography controls.
+20. **Large-data performance and recovery** — worker-based transforms, progressive rendering, sampling, crash recovery, snapshots/diffs and optional conflict-aware sync.
 
 ## Product principles
 
