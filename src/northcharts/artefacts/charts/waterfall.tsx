@@ -11,7 +11,7 @@ export function describeWaterfall(input: RenderInput): string {
 /** Each bar shows the step from the previous cumulative value to the next. */
 export function renderWaterfall(input: RenderInput, size: Size): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   let cumulative = 0;
   const steps = points.map((point) => {
     const start = cumulative;
@@ -31,7 +31,7 @@ export function renderWaterfall(input: RenderInput, size: Size): ReactElement {
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={describeWaterfall(input)} data-artefact="waterfall">
       {accessibleChildren(style.title, describeWaterfall(input))}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {extent.ticks.map((tick) => {
         const y = scaleY(tick);
         return (
