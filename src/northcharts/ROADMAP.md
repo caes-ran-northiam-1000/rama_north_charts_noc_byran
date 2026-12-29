@@ -4,7 +4,9 @@ This roadmap is grounded in the current module: a local-first React/TypeScript c
 
 ## Delivered in the current upgrade
 
-1. **Project board overview** — see every chart in a project in a responsive grid and jump directly into editing any chart.
+The standalone entry point, Node/Vite toolchain, installable manifest, app-shell service worker, and browser-local project storage are now part of the repository root. CI also renders every registered chart from its sample dataset twice and checks deterministic SVG output and accessible titles.
+
+1. **Standalone local-first app + project board** — launch NorthCharts without a host shell, install it on supported browsers, reopen its cached app shell offline, see every project chart in a responsive grid, and jump directly into editing any chart.
 2. **Automatic dataset insights** — surface missingness, exact duplicate rows, potential IQR outliers, category concentration, and strong pairwise associations with transparent thresholds.
 3. **Reliable table sorting** — share one comparator across the table preview and data-preparation actions, keeping blanks consistently at the bottom in either direction.
 4. **Stricter delimited-data parsing** — reject malformed quote placement and trailing characters after quoted cells with actionable errors.
