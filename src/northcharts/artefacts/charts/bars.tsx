@@ -15,7 +15,7 @@ export function describeBars(orientation: Orientation, input: RenderInput): stri
 /** Bar charts include a visible zero baseline and support positive and negative values. */
 export function renderBars(orientation: Orientation, input: RenderInput, size: Size): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const description = describeBars(orientation, input);
   const extent = boundedExtent(points.map((point) => point.value), style.axisMin, style.axisMax, true);
   const leftGutter = orientation === "horizontal" ? 156 : 64;
@@ -110,7 +110,7 @@ export function renderBars(orientation: Orientation, input: RenderInput, size: S
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact={orientation === "vertical" ? "bar-vertical" : "bar-horizontal"}>
       {accessibleChildren(style.title, description)}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {elements}
     </svg>
   );
