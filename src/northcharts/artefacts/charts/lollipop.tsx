@@ -10,7 +10,7 @@ export function describeLollipop(input: RenderInput): string {
 
 export function renderLollipop(input: RenderInput, size: Size): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const extent = niceExtent(points.map((point) => point.value));
   const box = { x: 150, y: plot.top + 12, width: size.width - 178, height: Math.max(1, plot.height - 56) };
   const scaleX = (value: number) => box.x + ((value - extent.min) / (extent.max - extent.min)) * box.width;
@@ -21,7 +21,7 @@ export function renderLollipop(input: RenderInput, size: Size): ReactElement {
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={describeLollipop(input)} data-artefact="lollipop">
       {accessibleChildren(style.title, describeLollipop(input))}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {extent.ticks.map((tick) => {
         const x = scaleX(tick);
         return (
