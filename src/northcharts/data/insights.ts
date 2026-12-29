@@ -128,6 +128,14 @@ export function analyseDataset(dataset: Dataset): DatasetInsight[] {
 
   // Bound pairwise checks for wide datasets; report only a small, deterministic shortlist.
   const correlationFields = numericFields.slice(0, 12);
+  if (numericFields.length > correlationFields.length) {
+    insights.push({
+      id: "correlation-scope",
+      severity: "note",
+      title: "Pairwise scan scoped to 12 numeric fields",
+      detail: "To keep profiling responsive, pairwise associations use the first 12 numeric columns in dataset order.",
+    });
+  }
   let correlationCount = 0;
   for (let leftIndex = 0; leftIndex < correlationFields.length && correlationCount < 3; leftIndex += 1) {
     for (let rightIndex = leftIndex + 1; rightIndex < correlationFields.length && correlationCount < 3; rightIndex += 1) {
