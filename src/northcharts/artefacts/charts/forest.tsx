@@ -39,7 +39,7 @@ export function renderForest(input: RenderInput, size: Size): ReactElement {
   const description = describeForest(input);
   const rows = toRows(input);
   const ref = referenceOf(input);
-  const box = frame(size, Boolean(style.title), { left: 160, right: style.showValues ? 150 : 28, bottom: 76 });
+  const box = frame(size, Boolean(style.title || style.subtitle), { left: 160, right: style.showValues ? 150 : 28, bottom: 76 });
   const elements: ReactElement[] = [];
 
   if (rows.length === 0) {
@@ -87,7 +87,7 @@ export function renderForest(input: RenderInput, size: Size): ReactElement {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="forest">
       {accessibleChildren(style.title, description)}
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {elements}
     </svg>
   );
