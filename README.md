@@ -22,22 +22,23 @@ npm run preview
 
 ## Local-first behaviour
 
-Projects and named versions are stored in this browser profile using browser storage. The standalone app does not require a North1000 host shell or a remote account. Your data is not sent to a NorthCharts service by the standalone workspace.
+Projects and named versions are stored in IndexedDB in this browser profile. On the first upgraded launch, NorthCharts migrates the previous localStorage workspace automatically and retains the legacy copy as a fallback. The standalone app does not require a North1000 host shell or a remote account. Your data is not sent to a NorthCharts service by the standalone workspace.
 
-Use the project menu to export project JSON regularly. A JSON export is the portable backup to move a project to another browser or machine. Browser storage can be cleared by browser settings, private browsing sessions, profile resets, or device failure; it is not a substitute for backups.
+Use the Projects menu to export a workspace backup containing all projects and named versions, or export a single project JSON. Restore a workspace backup on another browser profile to merge projects without overwriting existing IDs. Browser storage can still be cleared by browser settings, private browsing sessions, profile resets, or device failure; keep backups outside the browser.
 
 The app shell is installable on supported browsers and caches its static assets for offline reopening after the first successful visit. All project editing and chart rendering operate locally. Browser storage availability and quota remain browser-dependent.
 
 ## Data and charts
 
 - 28 registered chart types, grouped by analytical purpose.
-- CSV, TSV, pasted delimited text, and flat-object JSON import.
-- Data table, field profiling, data-quality checks, safe calculated columns, and reversible preparation actions.
+- CSV, TSV, pasted delimited text, nested JSON (flattened paths), and JSON Lines import.
+- Data table, field profiling, data-quality checks, safe calculated columns, reversible preparation, filters, grouped summaries, pivots and dataset joins.
 - Deterministic chart recommendations and descriptive dataset insights.
-- Multi-chart project board for seeing all project visuals together.
+- Multi-chart project board for seeing all project visuals together, with combined SVG, PNG and PDF export.
+- Editorial chart subtitles and six reusable colour palettes.
 - Project versions, undo/redo, autosave, portable project JSON, and CSV/SVG/PNG/PDF export.
 
-Nested JSON, XLSX/ODS workbooks, external data connectors, and true multi-page reports are not included yet; they are documented in the roadmap.
+XLSX/ODS workbooks, external data connectors and true multi-page report authoring are not included yet; they are documented in the roadmap.
 
 ## Development checks
 
