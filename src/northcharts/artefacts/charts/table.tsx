@@ -15,7 +15,7 @@ export function describeTable(input: RenderInput): string {
 /** A readable table drawn as SVG so it exports with the other charts. */
 export function renderTable(input: RenderInput, size: Size): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const description = describeTable(input);
   const shown = points.slice(0, TABLE_MAX_ROWS);
   const rowHeight = Math.min(30, Math.floor((plot.height - 40) / (shown.length + 1)));
@@ -36,7 +36,7 @@ export function renderTable(input: RenderInput, size: Size): ReactElement {
     >
       {accessibleChildren(style.title, description)}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       <g fontFamily={FONT} fontSize={13}>
         <text x={left} y={top + rowHeight / 2} dominantBaseline="middle" fontWeight={600} fill={TEXT_MUTED}>
           Label
