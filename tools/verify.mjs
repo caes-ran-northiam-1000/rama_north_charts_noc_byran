@@ -30,6 +30,8 @@ try {
     outdir: temporary,
     outExtension: { ".js": ".mjs" },
     loader: { ".json": "json" },
+    alias: { "@": join(root, "src/northcharts") },
+    jsx: "automatic",
     logLevel: "silent",
   });
 
