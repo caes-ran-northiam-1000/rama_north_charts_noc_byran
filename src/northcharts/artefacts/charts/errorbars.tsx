@@ -31,7 +31,7 @@ export function renderBarError(input: RenderInput, size: Size): ReactElement {
   const { style, axes } = input;
   const description = describeBarError(input);
   const items = toItems(input);
-  const box = frame(size, Boolean(style.title), { left: 66, bottom: 78 });
+  const box = frame(size, Boolean(style.title || style.subtitle), { left: 66, bottom: 78 });
   const elements: ReactElement[] = [];
 
   if (items.length === 0) {
@@ -80,7 +80,7 @@ export function renderBarError(input: RenderInput, size: Size): ReactElement {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="bar-error">
       {accessibleChildren(style.title, description)}
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {elements}
     </svg>
   );
