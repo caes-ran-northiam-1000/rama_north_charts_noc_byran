@@ -28,7 +28,7 @@ export function renderMultiLine(input: RenderInput, size: Size): ReactElement {
     }));
   });
   const extent = boundedExtent(points.map((point) => point.value), style.axisMin, style.axisMax, true);
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const box = { x: 62, y: plot.top + 8, width: Math.max(1, size.width - 90), height: Math.max(1, plot.height - 76) };
   const x = (index: number) => box.x + (categories.length > 1 ? index / (categories.length - 1) : 0.5) * box.width;
   const y = (value: number) => box.y + ((extent.max - value) / (extent.max - extent.min)) * box.height;
@@ -64,5 +64,5 @@ export function renderMultiLine(input: RenderInput, size: Size): ReactElement {
     return <g key={group}><line x1={lx} x2={lx + 13} y1={ly - 3} y2={ly - 3} stroke={seriesColour(style.palette, index)} strokeWidth={3}/><text x={lx + 18} y={ly} fontFamily={FONT} fontSize={10} fill={TEXT_MUTED}>{truncate(group, 16)}</text></g>;
   }) : [];
   const description = describeMultiLine(input);
-  return <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="line-multi">{accessibleChildren(style.title, description)}<rect width={size.width} height={size.height} fill="#fff"/>{title(style.title, size.width)}{elements}{legend}</svg>;
+  return <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="line-multi">{accessibleChildren(style.title, description)}<rect width={size.width} height={size.height} fill="#fff"/>{title(style.title, size.width, style.subtitle)}{elements}{legend}</svg>;
 }
