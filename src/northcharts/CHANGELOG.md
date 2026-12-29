@@ -1,5 +1,34 @@
 # North Charts changelog
 
+## noc_5 — Query Lab, durable storage and publishing
+
+### Local-first workspace
+- Moved the primary project and version store from localStorage to IndexedDB.
+- Added automatic first-open migration from the existing `north1000:northcharts:v1` localStorage record; the legacy copy is not deleted during migration.
+- Added full-workspace JSON backup and merge restore, including active projects, trashed projects and named versions. Existing project IDs are skipped rather than overwritten.
+- Enforced the shared per-project byte limit before storage writes.
+
+### Query Lab
+- Added reusable AND filters (text and numeric comparisons, contains, starts-with, blank checks).
+- Added grouped aggregations (sum, average, median, min, max, count).
+- Added pivot/cross-tab datasets with bounded category width, suitable for heatmaps.
+- Added left and inner equi-joins. Duplicate matches are retained, key fields are validated, and result size/width limits are enforced.
+- Query results are created as separate datasets where appropriate; source datasets remain intact and all project edits are undoable.
+
+### Import
+- Added JSON Lines / NDJSON import with line-specific parse errors.
+- Nested JSON objects are flattened into dotted column paths; arrays remain JSON text to avoid silently dropping structure.
+- Existing CSV, TSV and spreadsheet-paste support is preserved.
+
+### Chart authoring and publishing
+- Added per-chart subtitles that render in the common SVG header and remain part of the exported SVG/PNG/PDF artwork.
+- Added Tol bright and pastel palettes alongside the existing Indigo, Okabe–Ito, Slate and Monochrome palettes.
+- Added composed project-board export as a single SVG, high-resolution PNG or vector PDF.
+
+### Verification and compatibility
+- Extended the executable verification suite with query operations, nested JSON, JSON Lines and subtitle rendering checks across all registered chart renderers.
+- Existing version-1 project documents remain compatible: subtitles are optional and existing palette identifiers retain their meaning.
+
 ## noc_4 — Data Studio and intelligent charting
 
 ### Preserved editor workflow
