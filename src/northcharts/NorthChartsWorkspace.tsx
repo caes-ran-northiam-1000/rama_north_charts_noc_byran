@@ -7,6 +7,7 @@ import { projectsApi, type ProjectSummary } from "@/api/projects";
 import { EditorPage } from "@/editor/EditorPage";
 import { sampleDocument, templateDocument, type TemplateId } from "@/data/samples";
 import { ProjectDocumentSchema } from "@/data/schema";
+import { downloadText, safeFilename } from "@/export/svg";
 import { PROJECT_FORMAT, PROJECT_FORMAT_VERSION, type ProjectDocument } from "@/data/types";
 import "./northcharts.css";
 import "./northcharts-native.css";
@@ -256,19 +257,44 @@ export default function NorthChartsWorkspace({
     }
   };
 
+  const exportWorkspaceBackup = async () => {
+    try {
+      if (saveCurrentRef.current && !(await saveCurrentRef.current())) {
+        throw new Error("Save the current project before creating a workspace backup.");
+      }
+      const backup = await projectsApi.exportBackup();
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadText(safeFilename("northcharts-workspace-" + stamp, "json"), JSON.stringify(backup, null, 2), "application/json");
+      setProjectMenuOpen(false);
+      setError("");
+      setNotice("Workspace backup exported with " + backup.projects.length + " projects and " + backup.versions.length + " saved versions.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The workspace backup could not be created.");
+    }
+  };
+
   const importProjectFile = async (file?: File) => {
     if (!file) return;
     try {
-      if (file.size > 2 * 1024 * 1024) throw new Error("This North Charts project file is larger than the 2 MB import limit.");
+      if (file.size > 50 * 1024 * 1024) throw new Error("This JSON file is larger than the 50 MB import limit.");
       const parsed: unknown = JSON.parse(await file.text());
-      const result = ProjectDocumentSchema.safeParse(parsed);
-      if (!result.success) {
-        throw new Error(`This is not a supported North Charts project file: ${result.error.issues[0]?.message ?? "invalid project data"}`);
+      if (parsed && typeof parsed === "object" && (parsed as { format?: string }).format === "northcharts.backup") {
+        const result = await projectsApi.importBackup(parsed);
+        const rows = await refreshProjects();
+        if (result.projectsImported > 0 && rows.length) setActiveProjectId(rows[0].id);
+        setProjectMenuOpen(false);
+        setError("");
+        setNotice("Workspace restored: " + result.projectsImported + " projects and " + result.versionsImported + " versions imported; " + result.skipped + " existing projects skipped.");
+      } else {
+        const result = ProjectDocumentSchema.safeParse(parsed);
+        if (!result.success) {
+          throw new Error("This is not a supported NorthCharts project or workspace backup: " + (result.error.issues[0]?.message ?? "invalid project data"));
+        }
+        await createProject(result.data as ProjectDocument);
+        setNotice("Imported “" + result.data.name + "”.");
       }
-      await createProject(result.data as ProjectDocument);
-      setNotice(`Imported “${result.data.name}”.`);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The North Charts project could not be imported.");
+      setError(reason instanceof Error ? reason.message : "The NorthCharts project could not be imported.");
     } finally {
       if (projectImportRef.current) projectImportRef.current.value = "";
     }
@@ -327,7 +353,8 @@ export default function NorthChartsWorkspace({
           <div className="northcharts-popover-actions">
             <button type="button" role="menuitem" onClick={() => void createProject(emptyDocument())}><Plus size={14} /> New blank project</button>
             <button type="button" role="menuitem" onClick={() => { setProjectMenuOpen(false); setTemplatesOpen(true); setTemplateView("all") }}><Star size={14} /> New from template</button>
-            <button type="button" role="menuitem" onClick={() => { setProjectMenuOpen(false); projectImportRef.current?.click() }}><FolderOpen size={14} /> Import project JSON</button>
+            <button type="button" role="menuitem" onClick={() => { setProjectMenuOpen(false); projectImportRef.current?.click() }}><FolderOpen size={14} /> Import project / backup JSON</button>
+            <button type="button" role="menuitem" onClick={() => void exportWorkspaceBackup()}><Archive size={14} /> Export all projects and versions</button>
             <button type="button" role="menuitem" onClick={() => void duplicateProject()} disabled={!currentProject}><Copy size={14} /> Duplicate project</button>
             <button type="button" role="menuitem" onClick={() => { setProjectMenuOpen(false); const field = document.getElementById("project-name"); field?.focus(); if (field instanceof HTMLInputElement) field.select(); }} disabled={!currentProject}><span className="northcharts-text-icon">Aa</span> Rename project</button>
             <button type="button" role="menuitem" onClick={() => void trashCurrentProject()} disabled={!currentProject}><Archive size={14} /> Move to trash</button>
