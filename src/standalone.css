@@ -1,0 +1,78 @@
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root > main,
+#northcharts-main,
+#northcharts-main > .northcharts-native-workspace {
+  min-height: 100vh;
+}
+
+.standalone-skip-link {
+  position: fixed;
+  z-index: 2000;
+  top: 10px;
+  left: 10px;
+  padding: 9px 13px;
+  transform: translateY(-160%);
+  border: 1px solid #b9cde2;
+  border-radius: 8px;
+  background: #fff;
+  color: #17375f;
+  font: 600 14px/1.3 system-ui, sans-serif;
+  text-decoration: none;
+  box-shadow: 0 5px 20px rgba(20, 45, 75, .16);
+}
+
+.standalone-skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid #2878da;
+  outline-offset: 2px;
+}
+
+.standalone-error {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 12px;
+  max-width: 620px;
+  padding: 36px;
+  margin: 0 auto;
+  color: #203650;
+  font-family: system-ui, sans-serif;
+}
+
+.standalone-error-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff1f2;
+  color: #a83243;
+  font-weight: 800;
+}
+
+.standalone-eyebrow {
+  margin: 0;
+  color: #6682a2;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.standalone-error h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); letter-spacing: -.04em; }
+.standalone-error > p:not(.standalone-eyebrow) { color: #64758d; line-height: 1.6; }
+.standalone-error details { max-width: 100%; color: #63758b; }
+.standalone-error pre { max-width: 100%; overflow: auto; white-space: pre-wrap; }
+.standalone-error button { padding: 10px 14px; border: 0; border-radius: 8px; background: #246fd0; color: white; font: inherit; font-weight: 700; cursor: pointer; }
