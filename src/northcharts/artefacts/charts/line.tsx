@@ -18,7 +18,7 @@ interface LineOptions {
 /** Line and area charts support positive and negative series without clipping data. */
 export function renderLine(input: RenderInput, size: Size, options: LineOptions = {}): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const description = options.description ?? describeLine(input);
   const extent = boundedExtent(points.map((point) => point.value), style.axisMin, style.axisMax, true);
   const box = {
@@ -45,7 +45,7 @@ export function renderLine(input: RenderInput, size: Size, options: LineOptions 
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact={options.id ?? "line"}>
       {accessibleChildren(style.title, description)}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {extent.ticks.map((tick) => {
         const y = scaleY(tick);
         return (
