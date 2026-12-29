@@ -1,10 +1,37 @@
 const CACHE_NAME = "northcharts-shell-v1";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/northcharts.svg"];
+const APP_SHELL = ["/manifest.webmanifest", "/northcharts.svg"];
+
+async function precacheApplication() {
+  const cache = await caches.open(CACHE_NAME);
+  const documentResponse = await fetch("/");
+  if (!documentResponse.ok) throw new Error("NorthCharts app shell could not be cached.");
+  await cache.put("/", documentResponse.clone());
+
+  // Vite writes content-hashed JS/CSS URLs into the production HTML. Cache
+  // those exact assets during installation so the first offline reopen works.
+  const html = await documentResponse.text();
+  const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((match) => match[1]);
+  await Promise.all(assets.map(async (asset) => {
+    try {
+      const response = await fetch(asset);
+      if (response.ok) await cache.put(asset, response);
+    } catch {
+      // Keep a partial shell if an optional asset is unavailable at install time.
+    }
+  }));
+
+  await Promise.all(APP_SHELL.map(async (asset) => {
+    try {
+      const response = await fetch(asset);
+      if (response.ok) await cache.put(asset, response);
+    } catch {
+      // The app can still open if a decorative shell asset is unavailable.
+    }
+  }));
+}
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
-  );
+  event.waitUntil(precacheApplication());
   self.skipWaiting();
 });
 
