@@ -18,6 +18,7 @@ import { DataStudioPanel } from "./DataStudioPanel";
 import { ArtefactList } from "./ArtefactList";
 import { Inspector } from "./Inspector";
 import { Preview, PREVIEW_SIZE, usePreview } from "./Preview";
+import { ProjectBoard } from "./ProjectBoard";
 import { VersionsPanel } from "./VersionsPanel";
 import { ImportPanel } from "./ImportPanel";
 
@@ -81,6 +82,7 @@ function Workspace({ detail, workspaceActions, closeAction, canInsertIntoNote, o
   });
 
   const [selectedId, setSelectedId] = useState<string | null>(doc.artefacts[0]?.id ?? null);
+  const [viewMode, setViewMode] = useState<"editor" | "board">("editor");
   const [activeDatasetId, setActiveDatasetId] = useState<string | null>(doc.datasets[0]?.id ?? null);
   const [showImport, setShowImport] = useState(false);
   const [pendingArtefact, setPendingArtefact] = useState<{
@@ -395,6 +397,7 @@ function Workspace({ detail, workspaceActions, closeAction, canInsertIntoNote, o
             <button type="button" onClick={history.redo} disabled={!history.canRedo} aria-keyshortcuts="Control+Shift+Z Control+Y" title="Redo (Ctrl/Cmd+Shift+Z)" aria-label="Redo">Redo</button>
           </div>
           {workspaceActions}
+          <button type="button" className="northcharts-toolbar-button northcharts-view-toggle" onClick={() => setViewMode((mode) => mode === "editor" ? "board" : "editor")} aria-pressed={viewMode === "board"}>{viewMode === "board" ? "Editor view" : "Board view"}</button>
           <div className="header-tools">
             <button type="button" className="primary save-button" onClick={() => void sync.save()} disabled={sync.status === "saving" || sync.status === "conflict"} aria-keyshortcuts="Control+S Meta+S">{sync.status === "saving" ? "Saving…" : "Save"}</button>
           </div>
@@ -432,6 +435,12 @@ function Workspace({ detail, workspaceActions, closeAction, canInsertIntoNote, o
         </aside>
 
         <div className="editor-center-column">
+          {viewMode === "board" ? (
+            <section className="panel project-board-panel" aria-label="Project chart board">
+              <div className="panel-topline"><div><span className="eyebrow">PROJECT OVERVIEW</span><h2>Chart board</h2></div><span className="status">{doc.artefacts.length} visual{doc.artefacts.length === 1 ? "" : "s"}</span></div>
+              <ProjectBoard artefacts={doc.artefacts} datasets={doc.datasets} onOpen={(id) => { const target = doc.artefacts.find((item) => item.id === id); setSelectedId(id); if (target) setActiveDatasetId(target.datasetId); setViewMode("editor"); }} />
+            </section>
+          ) : <>
           <section className="panel preview-panel" aria-label="Live chart preview">
             <div className="panel-topline">
               <div><span className="eyebrow">CANVAS</span><h2>Live preview</h2></div>
@@ -454,6 +463,7 @@ function Workspace({ detail, workspaceActions, closeAction, canInsertIntoNote, o
             ) : null}
             {dataset ? <DataStudioPanel dataset={dataset} cellIssues={cellIssues} datasetIndex={datasetIndex} onChange={history.edit} onAddChart={openAddArtefact} onNotify={notify} /> : <div className="empty-data"><strong>No dataset yet</strong><p>Import CSV, TSV, JSON or paste spreadsheet data to begin.</p><button type="button" className="primary" onClick={() => setShowImport(true)}>Import a dataset</button></div>}
           </section>
+          </>}
         </div>
 
         <aside className="panel inspector-panel" aria-label="Artefact properties">
