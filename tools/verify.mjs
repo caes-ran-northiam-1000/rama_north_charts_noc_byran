@@ -18,6 +18,7 @@ try {
       insights: join(root, "src/northcharts/data/insights.ts"),
       recommendations: join(root, "src/northcharts/data/recommendations.ts"),
       transform: join(root, "src/northcharts/data/transform.ts"),
+      query: join(root, "src/northcharts/data/queryEngine.ts"),
       chartRegistry: join(root, "src/northcharts/artefacts/registry.ts"),
       sampleData: join(root, "src/northcharts/data/samples.ts"),
       mapping: join(root, "src/northcharts/artefacts/mapping.ts"),
@@ -36,8 +37,8 @@ try {
   });
 
   const load = async (name) => import(pathToFileURL(join(temporary, name + ".mjs")).href);
-  const [{ buildDatasetFromText, buildDatasetFromJson, parseNumber }, { parseDelimited }, { profileDataset, datasetQuality }, { analyseDataset }, { recommendCharts }, { addCalculatedColumn, sortDataset }, { ARTEFACTS }, { defaultDatasetForArtefact }, { defaultMapping }, { buildRenderInput, validationOptionsFor }, { validateArtefact, hasErrors }] =
-    await Promise.all(["buildDataset", "parseDelimited", "profile", "insights", "recommendations", "transform", "chartRegistry", "sampleData", "mapping", "chartInput", "validation"].map(load));
+  const [{ buildDatasetFromText, buildDatasetFromJson, buildDatasetFromJsonLines, parseNumber }, { parseDelimited }, { profileDataset, datasetQuality }, { analyseDataset }, { recommendCharts }, { addCalculatedColumn, sortDataset }, { ARTEFACTS }, { defaultDatasetForArtefact }, { defaultMapping }, { buildRenderInput, validationOptionsFor }, { validateArtefact, hasErrors }, { filterDataset, aggregateDataset, pivotDataset, joinDatasets }] =
+    await Promise.all(["buildDataset", "parseDelimited", "profile", "insights", "recommendations", "transform", "chartRegistry", "sampleData", "mapping", "chartInput", "validation", "query"].map(load));
 
   // Delimited parsing: quoted delimiters, doubled quotes, embedded newlines, BOM and line endings.
   assert.deepEqual(parseDelimited('Name,Value\r\n"North, East",10'), [["Name", "Value"], ["North, East", "10"]]);
@@ -109,8 +110,53 @@ try {
   const jsonImport = buildDatasetFromJson('[{"Region":"East","Sales":12},{"Region":"West","Sales":15}]', "JSON import");
   assert.equal(jsonImport.errors.length, 0);
   assert.equal(jsonImport.dataset?.records.length, 2);
-  const nestedImport = buildDatasetFromJson('[{"Region":"East","Info":{"value":12}}]', "Nested JSON");
-  assert.ok(nestedImport.errors.length > 0);
+  const nestedImport = buildDatasetFromJson('[{"Region":"East","Sales":12,"Info":{"value":12}}]', "Nested JSON");
+  assert.equal(nestedImport.errors.length, 0);
+  assert.ok(nestedImport.dataset?.fields.some((field) => field.name === "Info.value"));
+  const jsonLines = buildDatasetFromJsonLines('{"Region":"East","Sales":12}\n{"Region":"West","Sales":15}', "JSON Lines");
+  assert.equal(jsonLines.errors.length, 0);
+  assert.equal(jsonLines.dataset?.records.length, 2);
+
+  // Query Lab: filtering, grouped summaries, pivots and joins are deterministic and preserve sources.
+  const filtered = filterDataset(dataset, [{ fieldId: revenue.id, operator: "greater-than", value: "40" }]);
+  assert.equal(filtered.records.length, 5);
+  const invalidNumericFilter = filterDataset(dataset, [{ fieldId: revenue.id, operator: "not-equals", value: "not a number" }]);
+  assert.equal(invalidNumericFilter.records.length, 0);
+  const summary = aggregateDataset(dataset, dataset.fields[0].id, revenue.id, "sum");
+  const summaryMeasure = summary.fields.find((field) => field.role === "measure");
+  const summaryGroup = summary.fields.find((field) => field.role === "category");
+  assert.ok(summaryMeasure && summaryGroup);
+  const gSummary = summary.records.find((record) => record.values[summaryGroup.id] === "G");
+  assert.equal(gSummary?.values[summaryMeasure.id], 140);
+  assert.equal(dataset.records.length, 9, "Aggregation must not mutate the source dataset.");
+
+  const expanded = {
+    ...dataset,
+    fields: [...dataset.fields, { id: "channel", name: "Channel", role: "category", dataType: "text" }],
+    records: dataset.records.map((record, index) => ({ ...record, values: { ...record.values, channel: index % 2 ? "Web" : "Retail" } })),
+  };
+  const pivot = pivotDataset(expanded, dataset.fields[0].id, "channel", revenue.id, "sum");
+  assert.equal(pivot.fields.length, 3);
+  assert.equal(pivot.records.length >= 7, true);
+
+  const lookup = {
+    id: "lookup-dataset",
+    name: "Targets",
+    fields: [
+      { id: "lookup-region", name: "Region", role: "category", dataType: "text" },
+      { id: "lookup-budget", name: "Budget", role: "measure", dataType: "number" },
+    ],
+    records: ["A", "B", "C", "D", "E", "F", "G"].map((region, index) => ({
+      id: "lookup-row-" + index,
+      values: { "lookup-region": region, "lookup-budget": (index + 1) * 100 },
+    })),
+  };
+  const joined = joinDatasets(dataset, lookup, dataset.fields[0].id, "lookup-region", "left");
+  assert.equal(joined.records.length, 9);
+  assert.equal(joined.fields.length, 4);
+  assert.ok(joined.fields.some((field) => field.name.includes("Budget")));
+  const innerJoined = joinDatasets(dataset, lookup, dataset.fields[0].id, "lookup-region", "inner");
+  assert.equal(innerJoined.records.length, 8);
 
   // Exercise every chart family through the same registry → validation → input → SVG path as the editor.
   const renderedTypes = [];
@@ -123,7 +169,7 @@ try {
       type: definition.id,
       datasetId: sample.id,
       mapping: fieldMapping,
-      style: { title: definition.label, palette: "indigo", legend: true, showValues: true, trendline: true, referenceValue: 0 },
+      style: { title: definition.label, subtitle: "Verification subtitle", palette: "tol-bright", legend: true, showValues: true, trendline: true, referenceValue: 0 },
     };
     const issues = validateArtefact(sample, artefact, validationOptionsFor(definition));
     assert.equal(hasErrors(issues), false, `${definition.id} sample failed validation: ${issues.map((issue) => issue.message).join("; ")}`);
@@ -133,6 +179,7 @@ try {
     const secondRender = renderToStaticMarkup(definition.render(input, { width: 640, height: 420 }));
     assert.match(firstRender, /<svg\b/, `${definition.id} did not render an SVG`);
     assert.match(firstRender, /<title>/, `${definition.id} is missing an accessible SVG title`);
+    assert.match(firstRender, /Verification subtitle/, `${definition.id} did not render its editorial subtitle`);
     assert.doesNotMatch(firstRender, /\b(?:NaN|Infinity|undefined)\b/, `${definition.id} emitted an invalid numeric or text value`);
     assert.equal(firstRender, secondRender, `${definition.id} rendering is not deterministic`);
     renderedTypes.push(definition.id);
