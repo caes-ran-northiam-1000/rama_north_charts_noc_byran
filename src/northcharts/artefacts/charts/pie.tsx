@@ -19,7 +19,7 @@ export function renderPie(
   id: "pie" | "donut" = "pie",
 ): ReactElement {
   const { points, unit, style } = input;
-  const plot = plotSize(size, Boolean(style.title));
+  const plot = plotSize(size, Boolean(style.title || style.subtitle));
   const total = points.reduce((sum, p) => sum + p.value, 0);
   const legendWidth = style.legend ? LEGEND_WIDTH : 0;
   const availableWidth = size.width - legendWidth;
@@ -43,7 +43,7 @@ export function renderPie(
     >
       {accessibleChildren(style.title, description)}
       <rect width={size.width} height={size.height} fill="#ffffff" />
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
 
       {total > 0 && slices.length === 1 ? (
         <circle cx={cx} cy={cy} r={radius} fill={seriesColour(style.palette, 0)} />
