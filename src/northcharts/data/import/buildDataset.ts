@@ -153,28 +153,56 @@ export function buildDatasetFromText(text: string, name: string, delimiter?: Del
 }
 
 
-/** Imports a JSON array of flat objects as a tabular dataset. Nested objects are intentionally rejected. */
+/**
+ * Flatten nested object paths to dotted headers. Arrays remain JSON text so
+ * their original order and structure are not silently discarded.
+ */
+function flattenJsonObject(source: Record<string, unknown>): Record<string, unknown> {
+  const output: Record<string, unknown> = {};
+  const visit = (value: unknown, path: string) => {
+    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      const entries = Object.entries(value as Record<string, unknown>);
+      if (entries.length === 0 && path) output[path] = "{}";
+      for (const [key, child] of entries) visit(child, path ? path + "." + key : key);
+      return;
+    }
+    if (path) output[path] = Array.isArray(value) ? JSON.stringify(value) : value;
+  };
+  for (const [key, value] of Object.entries(source)) visit(value, key);
+  return output;
+}
+
+/** Imports an array of objects. Nested objects become dotted columns; arrays are retained as JSON text. */
 export function buildDatasetFromJson(source: string, name: string): ImportResult {
   const empty: ImportResult = { dataset: null, errors: [], warnings: [], preview: [], headers: [], delimiter: "," };
   let parsed: unknown;
   try { parsed = JSON.parse(source); }
   catch (error) {
-    return { ...empty, errors: [error instanceof Error ? `Invalid JSON: ${error.message}` : "The JSON file is not valid."] };
+    return { ...empty, errors: [error instanceof Error ? "Invalid JSON: " + error.message : "The JSON file is not valid."] };
   }
   if (!Array.isArray(parsed) || parsed.length === 0 || !parsed.every((row) => row !== null && typeof row === "object" && !Array.isArray(row))) {
-    return { ...empty, errors: ["JSON import expects a non-empty array of flat objects, with one object per row."] };
+    return { ...empty, errors: ["JSON import expects a non-empty array of objects, with one object per row."] };
   }
-  const objects = parsed as Array<Record<string, unknown>>;
-  if (objects.some((row) => Object.values(row).some((value) => value !== null && !["string", "number", "boolean"].includes(typeof value)))) {
-    return { ...empty, errors: ["Nested JSON values are not supported yet. Flatten nested objects into separate columns before importing."] };
+  if (parsed.length > LIMITS.maxRecordsPerDataset) {
+    return { ...empty, errors: ["A dataset can have at most " + LIMITS.maxRecordsPerDataset + " rows. This file has " + parsed.length + "."] };
   }
+  const originalObjects = parsed as Array<Record<string, unknown>>;
+  const objects = originalObjects.map(flattenJsonObject);
   const sourceHeaders = [...new Set(objects.flatMap((row) => Object.keys(row)))];
-  if (sourceHeaders.length > LIMITS.maxFieldsPerDataset) return { ...empty, errors: [`A dataset can have at most ${LIMITS.maxFieldsPerDataset} columns. This file has ${sourceHeaders.length}.`] };
+  if (sourceHeaders.length > LIMITS.maxFieldsPerDataset) {
+    return { ...empty, errors: ["A dataset can have at most " + LIMITS.maxFieldsPerDataset + " columns. This file has " + sourceHeaders.length + "."] };
+  }
   const headers = uniqueHeaders(sourceHeaders);
   if (headers.length < 2) return { ...empty, errors: ["The JSON data needs at least two fields: a label and a number."] };
-  if (objects.length > LIMITS.maxRecordsPerDataset) return { ...empty, errors: [`A dataset can have at most ${LIMITS.maxRecordsPerDataset} rows. This file has ${objects.length}.`] };
+
   const warnings: string[] = [];
-  if (objects.some((row) => Object.keys(row).length !== sourceHeaders.length)) warnings.push("Rows with missing properties are imported with blank cells.");
+  if (objects.some((row) => Object.keys(row).length !== sourceHeaders.length)) {
+    warnings.push("Rows with missing properties are imported with blank cells.");
+  }
+  if (originalObjects.some((row) => Object.values(row).some((value) => value !== null && typeof value === "object"))) {
+    warnings.push("Nested objects were flattened into dotted column names. Arrays were preserved as JSON text.");
+  }
+
   const columns = sourceHeaders.map((header) => objects.map((row) => row[header]));
   const fields: Field[] = headers.map((header, index) => {
     const inferred = inferField(header, columns[index], index);
@@ -195,7 +223,42 @@ export function buildDatasetFromJson(source: string, name: string): ImportResult
       return [field.id, String(raw).slice(0, LIMITS.maxCellTextLength)];
     })),
   }));
-  if (!fields.some((field) => field.role === "measure")) return { ...empty, errors: ["No numeric field was detected. Add a number column before importing this dataset."], headers, warnings };
+  if (!fields.some((field) => field.role === "measure")) {
+    return { ...empty, errors: ["No numeric field was detected. Add a number column before importing this dataset."], headers, warnings };
+  }
   const preview = records.slice(0, 5).map((record) => fields.map((field) => record.values[field.id] ?? null));
-  return { dataset: { id: newId("ds"), name: name.trim() || "Imported data", fields, records }, errors: [], warnings, preview, headers, delimiter: "," };
+  return {
+    dataset: { id: newId("ds"), name: name.trim() || "Imported data", fields, records },
+    errors: [], warnings, preview, headers, delimiter: ",",
+  };
+}
+
+/** Imports newline-delimited JSON objects and reports the exact malformed line. */
+export function buildDatasetFromJsonLines(source: string, name: string): ImportResult {
+  const lines = source.split(/\r?\n/).filter((line) => line.trim() !== "");
+  if (lines.length === 0) {
+    return { dataset: null, errors: ["Add one JSON object per line."], warnings: [], preview: [], headers: [], delimiter: "," };
+  }
+  const objects: Record<string, unknown>[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    let value: unknown;
+    try { value = JSON.parse(lines[index]); }
+    catch (error) {
+      return {
+        dataset: null,
+        errors: ["Invalid JSON on line " + (index + 1) + ": " + (error instanceof Error ? error.message : "parse error")],
+        warnings: [], preview: [], headers: [], delimiter: ",",
+      };
+    }
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      return {
+        dataset: null,
+        errors: ["Line " + (index + 1) + " must contain one JSON object."],
+        warnings: [], preview: [], headers: [], delimiter: ",",
+      };
+    }
+    objects.push(value as Record<string, unknown>);
+  }
+  const result = buildDatasetFromJson(JSON.stringify(objects), name);
+  return { ...result, warnings: ["Imported " + objects.length + " JSON Lines records.", ...result.warnings] };
 }
