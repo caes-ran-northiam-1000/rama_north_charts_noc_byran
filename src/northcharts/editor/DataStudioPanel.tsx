@@ -5,7 +5,7 @@ import { datasetQuality, profileDataset } from "@/data/profile";
 import { analyseDataset } from "@/data/insights";
 import { recommendCharts } from "@/data/recommendations";
 import { addCalculatedColumn, fillMissing, removeDuplicateRows, removeEmptyRows, sortDataset, trimTextColumn } from "@/data/transform";
-import { aggregateDataset, filterDataset, joinDatasets, pivotDataset, type Aggregation, type FilterOperator, type JoinMode } from "@/data/queryEngine";
+import { aggregateDataset, filterDataset, joinDatasets, pivotDataset, type Aggregation, type FilterOperator, type JoinMode } from "@/data/transform";
 import { DataTable } from "./DataTable";
 
 interface Props {
