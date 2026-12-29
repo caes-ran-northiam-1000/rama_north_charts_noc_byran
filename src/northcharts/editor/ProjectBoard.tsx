@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { getArtefact } from "@/artefacts/registry";
 import { buildRenderInput, validationOptionsFor } from "@/artefacts/input";
 import { hasErrors, validateArtefact } from "@/data/validation";
-import type { Artefact, Dataset, ProjectDocument } from "@/data/types";
+import type { Artefact, Dataset } from "@/data/types";
 
 const BOARD_SIZE = { width: 480, height: 300 } as const;
 
