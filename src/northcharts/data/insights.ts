@@ -126,11 +126,13 @@ export function analyseDataset(dataset: Dataset): DatasetInsight[] {
     }
   }
 
+  // Bound pairwise checks for wide datasets; report only a small, deterministic shortlist.
+  const correlationFields = numericFields.slice(0, 12);
   let correlationCount = 0;
-  for (let leftIndex = 0; leftIndex < numericFields.length && correlationCount < 3; leftIndex += 1) {
-    for (let rightIndex = leftIndex + 1; rightIndex < numericFields.length && correlationCount < 3; rightIndex += 1) {
-      const leftField = numericFields[leftIndex];
-      const rightField = numericFields[rightIndex];
+  for (let leftIndex = 0; leftIndex < correlationFields.length && correlationCount < 3; leftIndex += 1) {
+    for (let rightIndex = leftIndex + 1; rightIndex < correlationFields.length && correlationCount < 3; rightIndex += 1) {
+      const leftField = correlationFields[leftIndex];
+      const rightField = correlationFields[rightIndex];
       const pairs = dataset.records.flatMap((record) => {
         const left = record.values[leftField.id];
         const right = record.values[rightField.id];
