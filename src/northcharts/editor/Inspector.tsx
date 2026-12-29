@@ -60,6 +60,15 @@ export function Inspector({ artefact, onChangeType, onChangeStyle, onChangeMappi
           onChange={(e) => onChangeStyle({ title: e.target.value }, "style:title")}
         />
       </label>
+      <label className="field">
+        Subtitle / context
+        <input
+          value={style.subtitle ?? ""}
+          maxLength={180}
+          placeholder="Optional: period, segment or source context"
+          onChange={(e) => onChangeStyle({ subtitle: e.target.value || undefined }, "style:subtitle")}
+        />
+      </label>
 
       <label className="field">
         {definition.fieldLabels?.category ?? "Labels (category)"}
