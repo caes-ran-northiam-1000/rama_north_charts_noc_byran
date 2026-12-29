@@ -4,32 +4,56 @@ import { datasetQuality, profileDataset } from "@/data/profile";
 import { analyseDataset } from "@/data/insights";
 import { recommendCharts } from "@/data/recommendations";
 import { addCalculatedColumn, fillMissing, removeDuplicateRows, removeEmptyRows, sortDataset, trimTextColumn } from "@/data/transform";
+import { aggregateDataset, filterDataset, joinDatasets, pivotDataset, type Aggregation, type FilterOperator, type JoinMode } from "@/data/query";
 import { DataTable } from "./DataTable";
 
 interface Props {
   dataset: Dataset;
+  datasets: Dataset[];
   cellIssues: Map<string, string>;
   datasetIndex: number;
   onChange: (updater: (doc: ProjectDocument) => ProjectDocument, groupKey?: string) => void;
   onAddChart: (type: ArtefactTypeId) => void;
+  onCreateDataset: (dataset: Dataset) => void;
   onNotify: (message: string) => void;
 }
 
-type Tab = "table" | "profile" | "prepare";
+type Tab = "table" | "profile" | "prepare" | "query";
 const number = (value: number | null) => value === null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 }).format(value);
 
-export function DataStudioPanel({ dataset, cellIssues, datasetIndex, onChange, onAddChart, onNotify }: Props) {
+export function DataStudioPanel({ dataset, datasets, cellIssues, datasetIndex, onChange, onAddChart, onCreateDataset, onNotify }: Props) {
   const [tab, setTab] = useState<Tab>("table");
   const [fieldId, setFieldId] = useState(dataset.fields[0]?.id ?? "");
   const [replacement, setReplacement] = useState(dataset.fields[0]?.role === "measure" ? "0" : "Unknown");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [formulaName, setFormulaName] = useState("Calculated value");
   const [formula, setFormula] = useState("");
+  const [filterFieldId, setFilterFieldId] = useState(dataset.fields[0]?.id ?? "");
+  const [filterOperator, setFilterOperator] = useState<FilterOperator>("equals");
+  const [filterValue, setFilterValue] = useState("");
+  const [groupFieldId, setGroupFieldId] = useState(dataset.fields.find((item) => item.role === "category")?.id ?? "");
+  const [summaryMeasureId, setSummaryMeasureId] = useState(dataset.fields.find((item) => item.role === "measure")?.id ?? "");
+  const [aggregation, setAggregation] = useState<Aggregation>("sum");
+  const [pivotRowId, setPivotRowId] = useState(dataset.fields.find((item) => item.role === "category")?.id ?? "");
+  const [pivotColumnId, setPivotColumnId] = useState(dataset.fields.filter((item) => item.role === "category")[1]?.id ?? "");
+  const [pivotMeasureId, setPivotMeasureId] = useState(dataset.fields.find((item) => item.role === "measure")?.id ?? "");
+  const [joinDatasetId, setJoinDatasetId] = useState(datasets.find((item) => item.id !== dataset.id)?.id ?? "");
+  const [joinLeftKeyId, setJoinLeftKeyId] = useState(dataset.fields[0]?.id ?? "");
+  const [joinRightKeyId, setJoinRightKeyId] = useState("");
+  const [joinMode, setJoinMode] = useState<JoinMode>("left");
+  const [derivedName, setDerivedName] = useState(dataset.name + " — filtered");
   const quality = useMemo(() => datasetQuality(dataset), [dataset]);
   const profiles = useMemo(() => profileDataset(dataset), [dataset]);
   const insights = useMemo(() => analyseDataset(dataset), [dataset]);
   const suggestions = useMemo(() => recommendCharts(dataset), [dataset]);
   const field = dataset.fields.find((candidate) => candidate.id === fieldId) ?? dataset.fields[0];
+  const categoryFields = dataset.fields.filter((item) => item.role === "category");
+  const measureFields = dataset.fields.filter((item) => item.role === "measure");
+  const otherDatasets = datasets.filter((item) => item.id !== dataset.id);
+  const joinDataset = otherDatasets.find((item) => item.id === joinDatasetId) ?? otherDatasets[0];
+  const compatibleJoinFields = joinDataset
+    ? joinDataset.fields.filter((item) => dataset.fields.find((candidate) => candidate.id === joinLeftKeyId)?.role === item.role)
+    : [];
 
   const updateDataset = (updater: (current: Dataset) => Dataset, groupKey?: string) => onChange((document) => ({
     ...document,
@@ -54,6 +78,47 @@ export function DataStudioPanel({ dataset, cellIssues, datasetIndex, onChange, o
     applyTransform(result.dataset, result.description);
   };
 
+  const runFilter = (asCopy: boolean) => {
+    const result = filterDataset(dataset, [{ fieldId: filterFieldId, operator: filterOperator, value: filterValue }]);
+    if (result === dataset) {
+      onNotify("This filter did not change the dataset. Check the field and condition.");
+      return;
+    }
+    if (asCopy) {
+      onCreateDataset({ ...result, id: "ds_" + crypto.randomUUID().replace(/-/g, "").slice(0, 20), name: derivedName.trim() || dataset.name + " — filtered" });
+      return;
+    }
+    applyTransform(result, "Filtered dataset to " + result.records.length + " matching rows.");
+  };
+
+  const runAggregate = () => {
+    try {
+      const next = aggregateDataset(dataset, groupFieldId, summaryMeasureId, aggregation);
+      onCreateDataset(next);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : "The grouped summary could not be created.");
+    }
+  };
+
+  const runPivot = () => {
+    try {
+      const next = pivotDataset(dataset, pivotRowId, pivotColumnId, pivotMeasureId, aggregation === "count" ? "count" : aggregation);
+      onCreateDataset(next);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : "The pivot could not be created.");
+    }
+  };
+
+  const runJoin = () => {
+    if (!joinDataset) return onNotify("Add or import another dataset before joining.");
+    try {
+      const next = joinDatasets(dataset, joinDataset, joinLeftKeyId, joinRightKeyId, joinMode);
+      onCreateDataset(next);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : "The datasets could not be joined.");
+    }
+  };
+
   const runCalculatedColumn = () => {
     try {
       const next = addCalculatedColumn(dataset, formulaName, formula);
@@ -68,7 +133,7 @@ export function DataStudioPanel({ dataset, cellIssues, datasetIndex, onChange, o
 
   return <div className="data-studio">
     <div className="data-studio-tabs" role="tablist" aria-label="Dataset workspace">
-      {([ ["table", "Data table"], ["profile", "Profile"], ["prepare", "Prepare"] ] as Array<[Tab, string]>).map(([id, label]) =>
+      {([ ["table", "Data table"], ["profile", "Profile"], ["prepare", "Prepare"], ["query", "Query lab"] ] as Array<[Tab, string]>).map(([id, label]) =>
         <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "data-studio-tab active" : "data-studio-tab"} onClick={() => setTab(id)}>{label}</button>
       )}
       <div className="data-studio-summary"><span>{quality.rows.toLocaleString()} rows</span><i/> <span>{quality.columns} columns</span><i/> <span>{quality.completeness.toFixed(1)}% complete</span></div>
@@ -99,6 +164,49 @@ export function DataStudioPanel({ dataset, cellIssues, datasetIndex, onChange, o
         <div className="data-insights-heading"><div><strong id="data-insights-heading">What stands out</strong><span>Transparent checks from the current data</span></div><span>{insights.length} finding{insights.length === 1 ? "" : "s"}</span></div>
         <div className="data-insights-list">{insights.map((insight) => <article className={`data-insight ${insight.severity}`} key={insight.id}><span className="data-insight-mark" aria-hidden="true">{insight.severity === "warning" ? "!" : "i"}</span><div><strong>{insight.title}</strong><p>{insight.detail}</p></div></article>)}</div>
       </section>
+    </div> : null}
+
+    {tab === "query" ? <div className="data-query-view">
+      <div className="data-quality-note"><strong>Build a new view of your data.</strong><span>Filters can be applied to this dataset or saved as a separate copy. Summaries, pivots and joins create new datasets, leaving the source untouched.</span></div>
+      <div className="data-query-grid">
+        <section className="data-prepare-card">
+          <h3>Filter rows</h3>
+          <p>Keep records matching a condition. Multiple edits remain undoable.</p>
+          <label className="field">Column<select value={filterFieldId} onChange={(event) => setFilterFieldId(event.target.value)}>{dataset.fields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="field">Condition<select value={filterOperator} onChange={(event) => setFilterOperator(event.target.value as FilterOperator)}>
+            <option value="equals">Equals</option><option value="not-equals">Does not equal</option><option value="contains">Contains</option><option value="starts-with">Starts with</option><option value="greater-than">Greater than</option><option value="less-than">Less than</option><option value="is-empty">Is empty</option><option value="is-not-empty">Is not empty</option>
+          </select></label>
+          {filterOperator !== "is-empty" && filterOperator !== "is-not-empty" ? <label className="field">Value<input value={filterValue} onChange={(event) => setFilterValue(event.target.value)} placeholder="Enter a match value"/></label> : null}
+          <label className="field">Filtered copy name<input value={derivedName} onChange={(event) => setDerivedName(event.target.value)} maxLength={120}/></label>
+          <div className="row"><button type="button" onClick={() => runFilter(false)}>Apply to current</button><button type="button" className="primary" onClick={() => runFilter(true)}>Create filtered copy</button></div>
+        </section>
+        <section className="data-prepare-card">
+          <h3>Group and summarise</h3>
+          <p>Aggregate numeric values by a category to create a compact summary dataset.</p>
+          <label className="field">Group by<select value={groupFieldId} onChange={(event) => setGroupFieldId(event.target.value)}>{categoryFields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="field">Measure<select value={summaryMeasureId} onChange={(event) => setSummaryMeasureId(event.target.value)}>{measureFields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="field">Aggregation<select value={aggregation} onChange={(event) => setAggregation(event.target.value as Aggregation)}><option value="sum">Sum</option><option value="mean">Average</option><option value="median">Median</option><option value="min">Minimum</option><option value="max">Maximum</option><option value="count">Count</option></select></label>
+          <button type="button" className="primary" onClick={runAggregate} disabled={!categoryFields.length || !measureFields.length}>Create summary dataset</button>
+        </section>
+        <section className="data-prepare-card">
+          <h3>Pivot matrix</h3>
+          <p>Turn two categorical dimensions into a cross-tab, ready for a heatmap or matrix chart.</p>
+          <label className="field">Rows<select value={pivotRowId} onChange={(event) => setPivotRowId(event.target.value)}>{categoryFields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="field">Columns<select value={pivotColumnId} onChange={(event) => setPivotColumnId(event.target.value)}>{categoryFields.filter((item) => item.id !== pivotRowId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="field">Values<select value={pivotMeasureId} onChange={(event) => setPivotMeasureId(event.target.value)}>{measureFields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <button type="button" className="primary" onClick={runPivot} disabled={categoryFields.length < 2 || !measureFields.length || pivotRowId === pivotColumnId}>Create pivot dataset</button>
+        </section>
+        <section className="data-prepare-card">
+          <h3>Join another dataset</h3>
+          <p>Combine records by matching keys. Duplicate matches are preserved; unmatched rows can be retained.</p>
+          <label className="field">Other dataset<select value={joinDataset?.id ?? ""} onChange={(event) => { setJoinDatasetId(event.target.value); setJoinRightKeyId(""); }}>{otherDatasets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="field">This dataset key<select value={joinLeftKeyId} onChange={(event) => { setJoinLeftKeyId(event.target.value); setJoinRightKeyId(""); }}>{dataset.fields.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.role})</option>)}</select></label>
+          <label className="field">Other dataset key<select value={joinRightKeyId} onChange={(event) => setJoinRightKeyId(event.target.value)}>{compatibleJoinFields.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="field">Join type<select value={joinMode} onChange={(event) => setJoinMode(event.target.value as JoinMode)}><option value="left">Left join (keep all this dataset's rows)</option><option value="inner">Inner join (matched rows only)</option></select></label>
+          <button type="button" className="primary" onClick={runJoin} disabled={!joinDataset || !joinRightKeyId}>Create joined dataset</button>
+          {!otherDatasets.length ? <p className="status">Import or create another dataset to enable joins.</p> : null}
+        </section>
+      </div>
     </div> : null}
 
     {tab === "prepare" ? <div className="data-prepare-view">
