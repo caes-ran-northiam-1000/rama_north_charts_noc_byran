@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { ArtefactTypeId, CellValue, Dataset, ProjectDocument } from "@/data/types";
 import { datasetQuality, profileDataset } from "@/data/profile";
+import { analyseDataset } from "@/data/insights";
 import { recommendCharts } from "@/data/recommendations";
 import { addCalculatedColumn, fillMissing, removeDuplicateRows, removeEmptyRows, sortDataset, trimTextColumn } from "@/data/transform";
 import { DataTable } from "./DataTable";
@@ -26,6 +27,7 @@ export function DataStudioPanel({ dataset, cellIssues, datasetIndex, onChange, o
   const [formula, setFormula] = useState("");
   const quality = useMemo(() => datasetQuality(dataset), [dataset]);
   const profiles = useMemo(() => profileDataset(dataset), [dataset]);
+  const insights = useMemo(() => analyseDataset(dataset), [dataset]);
   const suggestions = useMemo(() => recommendCharts(dataset), [dataset]);
   const field = dataset.fields.find((candidate) => candidate.id === fieldId) ?? dataset.fields[0];
 
@@ -93,6 +95,10 @@ export function DataStudioPanel({ dataset, cellIssues, datasetIndex, onChange, o
           </div>}
         </article>)}
       </div>
+      <section className="data-insights" aria-labelledby="data-insights-heading">
+        <div className="data-insights-heading"><div><strong id="data-insights-heading">What stands out</strong><span>Transparent checks from the current data</span></div><span>{insights.length} finding{insights.length === 1 ? "" : "s"}</span></div>
+        <div className="data-insights-list">{insights.map((insight) => <article className={`data-insight ${insight.severity}`} key={insight.id}><span className="data-insight-mark" aria-hidden="true">{insight.severity === "warning" ? "!" : "i"}</span><div><strong>{insight.title}</strong><p>{insight.detail}</p></div></article>)}</div>
+      </section>
     </div> : null}
 
     {tab === "prepare" ? <div className="data-prepare-view">
