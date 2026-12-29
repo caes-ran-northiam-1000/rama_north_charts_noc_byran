@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { renderToStaticMarkup } from "react-dom/server";
 
 const root = resolve(new URL("..", import.meta.url).pathname);
 const temporary = await mkdtemp(join(tmpdir(), "northcharts-verify-"));
@@ -17,6 +18,11 @@ try {
       insights: join(root, "src/northcharts/data/insights.ts"),
       recommendations: join(root, "src/northcharts/data/recommendations.ts"),
       transform: join(root, "src/northcharts/data/transform.ts"),
+      chartRegistry: join(root, "src/northcharts/artefacts/registry.ts"),
+      sampleData: join(root, "src/northcharts/data/samples.ts"),
+      mapping: join(root, "src/northcharts/artefacts/mapping.ts"),
+      chartInput: join(root, "src/northcharts/artefacts/input.ts"),
+      validation: join(root, "src/northcharts/data/validation.ts"),
     },
     bundle: true,
     format: "esm",
@@ -28,8 +34,8 @@ try {
   });
 
   const load = async (name) => import(pathToFileURL(join(temporary, name + ".mjs")).href);
-  const [{ buildDatasetFromText, buildDatasetFromJson, parseNumber }, { parseDelimited }, { profileDataset, datasetQuality }, { analyseDataset }, { recommendCharts }, { addCalculatedColumn, sortDataset }] =
-    await Promise.all(["buildDataset", "parseDelimited", "profile", "insights", "recommendations", "transform"].map(load));
+  const [{ buildDatasetFromText, buildDatasetFromJson, parseNumber }, { parseDelimited }, { profileDataset, datasetQuality }, { analyseDataset }, { recommendCharts }, { addCalculatedColumn, sortDataset }, { ARTEFACTS }, { defaultDatasetForArtefact }, { defaultMapping }, { buildRenderInput, validationOptionsFor }, { validateArtefact, hasErrors }] =
+    await Promise.all(["buildDataset", "parseDelimited", "profile", "insights", "recommendations", "transform", "chartRegistry", "sampleData", "mapping", "chartInput", "validation"].map(load));
 
   // Delimited parsing: quoted delimiters, doubled quotes, embedded newlines, BOM and line endings.
   assert.deepEqual(parseDelimited('Name,Value\r\n"North, East",10'), [["Name", "Value"], ["North, East", "10"]]);
@@ -104,7 +110,33 @@ try {
   const nestedImport = buildDatasetFromJson('[{"Region":"East","Info":{"value":12}}]', "Nested JSON");
   assert.ok(nestedImport.errors.length > 0);
 
-  console.log("NorthCharts verification passed: parser, currency values, data import, profiling, insights, recommendations and transformations.");
+  // Exercise every chart family through the same registry → validation → input → SVG path as the editor.
+  const renderedTypes = [];
+  for (const definition of ARTEFACTS) {
+    const sample = defaultDatasetForArtefact(definition.id, definition.label, definition.slots ?? []);
+    const fieldMapping = defaultMapping(sample, definition.slots ?? []);
+    assert.ok(fieldMapping, `No default field mapping for ${definition.id}`);
+    const artefact = {
+      id: "verification-artefact",
+      type: definition.id,
+      datasetId: sample.id,
+      mapping: fieldMapping,
+      style: { title: definition.label, palette: "indigo", legend: true, showValues: true, trendline: true, referenceValue: 0 },
+    };
+    const issues = validateArtefact(sample, artefact, validationOptionsFor(definition));
+    assert.equal(hasErrors(issues), false, `${definition.id} sample failed validation: ${issues.map((issue) => issue.message).join("; ")}`);
+    const input = buildRenderInput(sample, artefact, definition);
+    const element = definition.render(input, { width: 640, height: 420 });
+    const firstRender = renderToStaticMarkup(element);
+    const secondRender = renderToStaticMarkup(definition.render(input, { width: 640, height: 420 }));
+    assert.match(firstRender, /<svg\b/, `${definition.id} did not render an SVG`);
+    assert.match(firstRender, /<title>/, `${definition.id} is missing an accessible SVG title`);
+    assert.doesNotMatch(firstRender, /\b(?:NaN|Infinity|undefined)\b/, `${definition.id} emitted an invalid numeric or text value`);
+    assert.equal(firstRender, secondRender, `${definition.id} rendering is not deterministic`);
+    renderedTypes.push(definition.id);
+  }
+
+  console.log(`NorthCharts verification passed: data pipeline plus ${renderedTypes.length} deterministic, accessible chart renderers (${renderedTypes.join(", ")}).`);
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }
