@@ -33,7 +33,7 @@ export function renderDumbbell(input: RenderInput, size: Size): ReactElement {
   const { style, axes } = input;
   const description = describeDumbbell(input);
   const rows = toRows(input);
-  const box = frame(size, Boolean(style.title), { left: 156, right: style.showValues ? 76 : 28, bottom: 80 });
+  const box = frame(size, Boolean(style.title || style.subtitle), { left: 156, right: style.showValues ? 76 : 28, bottom: 80 });
   const elements: ReactElement[] = [];
 
   if (rows.length === 0) {
@@ -84,7 +84,7 @@ export function renderDumbbell(input: RenderInput, size: Size): ReactElement {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label={description} data-artefact="dumbbell">
       {accessibleChildren(style.title, description)}
-      {title(style.title, size.width)}
+      {title(style.title, size.width, style.subtitle)}
       {elements}
     </svg>
   );
