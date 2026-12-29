@@ -18,7 +18,6 @@ try {
       insights: join(root, "src/northcharts/data/insights.ts"),
       recommendations: join(root, "src/northcharts/data/recommendations.ts"),
       transform: join(root, "src/northcharts/data/transform.ts"),
-      query: join(root, "src/northcharts/data/queryEngine.ts"),
       chartRegistry: join(root, "src/northcharts/artefacts/registry.ts"),
       sampleData: join(root, "src/northcharts/data/samples.ts"),
       mapping: join(root, "src/northcharts/artefacts/mapping.ts"),
@@ -37,8 +36,8 @@ try {
   });
 
   const load = async (name) => import(pathToFileURL(join(temporary, name + ".mjs")).href);
-  const [{ buildDatasetFromText, buildDatasetFromJson, buildDatasetFromJsonLines, parseNumber }, { parseDelimited }, { profileDataset, datasetQuality }, { analyseDataset }, { recommendCharts }, { addCalculatedColumn, sortDataset }, { ARTEFACTS }, { defaultDatasetForArtefact }, { defaultMapping }, { buildRenderInput, validationOptionsFor }, { validateArtefact, hasErrors }, { filterDataset, aggregateDataset, pivotDataset, joinDatasets }] =
-    await Promise.all(["buildDataset", "parseDelimited", "profile", "insights", "recommendations", "transform", "chartRegistry", "sampleData", "mapping", "chartInput", "validation", "query"].map(load));
+  const [{ buildDatasetFromText, buildDatasetFromJson, buildDatasetFromJsonLines, parseNumber }, { parseDelimited }, { profileDataset, datasetQuality }, { analyseDataset }, { recommendCharts }, { addCalculatedColumn, sortDataset, filterDataset, aggregateDataset, pivotDataset, joinDatasets }, { ARTEFACTS }, { defaultDatasetForArtefact }, { defaultMapping }, { buildRenderInput, validationOptionsFor }, { validateArtefact, hasErrors }] =
+    await Promise.all(["buildDataset", "parseDelimited", "profile", "insights", "recommendations", "transform", "chartRegistry", "sampleData", "mapping", "chartInput", "validation"].map(load));
 
   // Delimited parsing: quoted delimiters, doubled quotes, embedded newlines, BOM and line endings.
   assert.deepEqual(parseDelimited('Name,Value\r\n"North, East",10'), [["Name", "Value"], ["North, East", "10"]]);
