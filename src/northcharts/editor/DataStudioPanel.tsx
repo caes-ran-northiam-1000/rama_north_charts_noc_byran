@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ArtefactTypeId, CellValue, Dataset, ProjectDocument } from "@/data/types";
+import { newId } from "@/data/samples";
 import { datasetQuality, profileDataset } from "@/data/profile";
 import { analyseDataset } from "@/data/insights";
 import { recommendCharts } from "@/data/recommendations";
@@ -85,7 +86,7 @@ export function DataStudioPanel({ dataset, datasets, cellIssues, datasetIndex, o
       return;
     }
     if (asCopy) {
-      onCreateDataset({ ...result, id: "ds_" + crypto.randomUUID().replace(/-/g, "").slice(0, 20), name: derivedName.trim() || dataset.name + " — filtered" });
+      onCreateDataset({ ...result, id: newId("ds"), name: derivedName.trim() || dataset.name + " — filtered" });
       return;
     }
     applyTransform(result, "Filtered dataset to " + result.records.length + " matching rows.");
