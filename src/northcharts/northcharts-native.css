@@ -1,0 +1,1293 @@
+.layout.charts-active > .rail {
+  display: none;
+}
+
+.northcharts-shell,
+.northcharts-native-workspace {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.northcharts-shell {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  width: calc(100vw / var(--app-zoom, 1));
+  height: calc(100vh / var(--app-zoom, 1));
+  height: calc(100dvh / var(--app-zoom, 1));
+  overflow: hidden;
+  background: #eef4fc;
+}
+
+.northcharts-native-workspace {
+  position: relative;
+  overflow: hidden;
+  color: #152744;
+}
+
+.northcharts-native-workspace .editor-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.northcharts-native-workspace .editor-header {
+  flex: 0 0 auto;
+  position: relative;
+  min-height: 60px;
+  gap: 10px;
+  padding: 8px 14px;
+}
+
+.northcharts-native-workspace .northcharts-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.northcharts-native-workspace .northcharts-toolbar-button {
+  box-sizing: border-box;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 9px;
+  border-color: #dce7f4;
+  border-radius: 8px;
+  color: #405b7a;
+  background: #fff;
+  font-size: .71rem;
+  white-space: nowrap;
+}
+
+.northcharts-native-workspace .northcharts-toolbar-button:hover {
+  color: #155ab4;
+  background: #f3f8ff;
+}
+
+.northcharts-native-workspace .northcharts-close-button {
+  border-color: #f1d4d7;
+  color: #a64c55;
+  background: #fff3f4;
+}
+
+.northcharts-native-workspace .northcharts-close-button:hover {
+  border-color: #e8b9be;
+  color: #913c45;
+  background: #ffe8ea;
+}
+
+.northcharts-native-workspace .northcharts-close-actions {
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  border-left: 1px solid #e6edf5;
+}
+
+.northcharts-native-workspace .northcharts-project-menu {
+  position: relative;
+}
+
+.northcharts-native-workspace .northcharts-project-popover {
+  position: absolute;
+  z-index: 35;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(320px, 80vw);
+  padding: 8px;
+  border: 1px solid #dbe6f2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 42px rgba(27, 55, 87, .18);
+}
+
+.northcharts-native-workspace .northcharts-popover-heading {
+  padding: 6px 8px 8px;
+  color: #8696aa;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.northcharts-native-workspace .northcharts-project-list {
+  display: grid;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.northcharts-native-workspace .northcharts-project-list > button,
+.northcharts-native-workspace .northcharts-popover-actions > button {
+  width: 100%;
+  min-height: 38px;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: #405671;
+  background: transparent;
+  text-align: left;
+  font-size: .72rem;
+}
+
+.northcharts-native-workspace .northcharts-project-list > button:hover,
+.northcharts-native-workspace .northcharts-popover-actions > button:hover {
+  border: 0;
+  background: #f2f7fd;
+}
+
+.northcharts-native-workspace .northcharts-project-list > button.selected {
+  color: #185ba9;
+  background: #edf5ff;
+}
+
+.northcharts-native-workspace .northcharts-project-list > button > span:first-child {
+  display: grid;
+  width: 19px;
+  flex: 0 0 19px;
+  place-items: center;
+  color: #3276c4;
+}
+
+.northcharts-native-workspace .northcharts-project-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b7c8dc;
+}
+
+.northcharts-native-workspace .northcharts-project-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.northcharts-native-workspace .northcharts-project-copy strong {
+  overflow: hidden;
+  color: inherit;
+  font-size: .73rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.northcharts-native-workspace .northcharts-project-copy small {
+  color: #8b9bb0;
+  font-size: .61rem;
+}
+
+.northcharts-native-workspace .northcharts-popover-actions {
+  display: grid;
+  gap: 1px;
+  padding-top: 6px;
+  margin-top: 6px;
+  border-top: 1px solid #edf1f6;
+}
+
+.northcharts-native-workspace .northcharts-popover-actions svg,
+.northcharts-native-workspace .northcharts-trash-toggle svg {
+  color: #6d86a3;
+}
+
+.northcharts-native-workspace .northcharts-text-icon {
+  width: 14px;
+  color: #6d86a3;
+  font-size: .65rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.northcharts-native-workspace .northcharts-trash-toggle {
+  width: 100%;
+  min-height: 32px;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 5px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  color: #74869c;
+  background: transparent;
+  font-size: .68rem;
+}
+
+.northcharts-native-workspace .northcharts-trash-toggle:hover {
+  border: 0;
+  background: #f5f8fc;
+}
+
+.northcharts-native-workspace .northcharts-trashed-list {
+  max-height: 150px;
+  padding-top: 4px;
+  border-top: 1px solid #edf1f6;
+}
+
+.northcharts-native-workspace .northcharts-trashed-list p {
+  padding: 7px 8px;
+  margin: 0;
+  color: #8797aa;
+  font-size: .68rem;
+}
+
+.northcharts-native-workspace .header-project-field {
+  margin-right: 2px;
+}
+
+.northcharts-native-workspace .header-project-field input {
+  max-width: 220px;
+}
+
+.northcharts-native-workspace .northcharts-format-select select {
+  box-sizing: border-box;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 25px 0 8px;
+  border-color: #dce7f4;
+  border-radius: 8px;
+  color: #405b7a;
+  font-size: .7rem;
+}
+
+.northcharts-native-workspace .export-tools button {
+  min-width: auto;
+  white-space: nowrap;
+}
+
+.northcharts-native-workspace .editor-workspace {
+  min-height: 0;
+  overflow: auto;
+  grid-template-columns: minmax(190px, 238px) minmax(320px, 1fr) minmax(245px, 300px);
+}
+
+.northcharts-native-workspace .northcharts-workspace-loading,
+.northcharts-native-workspace .northcharts-workspace-error {
+  display: flex;
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  margin: 0;
+  color: #64758d;
+  font-size: .86rem;
+}
+
+.northcharts-native-workspace .northcharts-workspace-error {
+  color: #a33d4b;
+}
+
+.northcharts-native-workspace .northcharts-workspace-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 14px;
+  border-bottom: 1px solid #c8eadb;
+  color: #1d805d;
+  background: #f1fbf6;
+  font-size: .73rem;
+}
+
+.northcharts-native-workspace .northcharts-workspace-message.error {
+  border-color: #f1c8cc;
+  color: #a33d4b;
+  background: #fff4f5;
+}
+
+.northcharts-native-workspace .northcharts-workspace-message button {
+  min-height: 23px;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+}
+
+.northcharts-native-workspace .northcharts-template-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(15, 33, 54, .34);
+  animation: northcharts-fade-in .16s ease-out;
+}
+
+.northcharts-native-workspace .northcharts-template-drawer {
+  display: flex;
+  width: min(790px, 94vw);
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border-left: 1px solid #d7e3f0;
+  background: #f8fbff;
+  box-shadow: -16px 0 42px rgba(25, 51, 82, .15);
+  animation: northcharts-slide-in .2s ease-out;
+}
+
+.northcharts-native-workspace .northcharts-template-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px 15px;
+  border-bottom: 1px solid #e3ebf4;
+  background: #fff;
+}
+
+.northcharts-native-workspace .northcharts-template-header h2 {
+  margin: 4px 0 2px;
+  color: #152744;
+  font-size: 1.15rem;
+  letter-spacing: -.04em;
+}
+
+.northcharts-native-workspace .northcharts-template-header p {
+  margin: 0;
+  color: #73859c;
+  font-size: .75rem;
+}
+
+.northcharts-native-workspace .northcharts-template-eyebrow {
+  color: #5584bb;
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.northcharts-native-workspace .northcharts-template-header > button {
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+  border-color: transparent;
+  color: #73859c;
+  background: transparent;
+}
+
+.northcharts-native-workspace .northcharts-template-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 9px;
+  padding: 13px 18px 10px;
+}
+
+.northcharts-native-workspace .northcharts-template-tools label {
+  display: flex;
+  min-height: 37px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #dce7f4;
+  border-radius: 9px;
+  color: #8192a8;
+  background: #fff;
+}
+
+.northcharts-native-workspace .northcharts-template-tools input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  font-size: .72rem;
+}
+
+.northcharts-native-workspace .northcharts-template-tools select {
+  min-height: 37px;
+  padding: 6px 9px;
+  font-size: .71rem;
+}
+
+.northcharts-native-workspace .northcharts-template-tabs {
+  display: flex;
+  gap: 5px;
+  padding: 0 18px 10px;
+  overflow-x: auto;
+}
+
+.northcharts-native-workspace .northcharts-template-tabs button {
+  min-height: 29px;
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-color: transparent;
+  border-radius: 7px;
+  color: #71839b;
+  background: transparent;
+  font-size: .65rem;
+}
+
+.northcharts-native-workspace .northcharts-template-tabs button.active {
+  border-color: #d9e8f8;
+  color: #195fae;
+  background: #edf5ff;
+}
+
+.northcharts-native-workspace .northcharts-template-content {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 14px;
+  padding: 0 18px 18px;
+  overflow: auto;
+}
+
+.northcharts-native-workspace .northcharts-template-results {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.northcharts-native-workspace .northcharts-template-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #e0e9f3;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color .14s, box-shadow .14s;
+}
+
+.northcharts-native-workspace .northcharts-template-card.selected {
+  border-color: #7eaddf;
+  box-shadow: 0 0 0 2px rgba(56, 125, 196, .1);
+}
+
+.northcharts-native-workspace .northcharts-template-select {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+}
+
+.northcharts-native-workspace .northcharts-template-select:hover {
+  border: 0;
+  background: transparent;
+}
+
+.northcharts-native-workspace .northcharts-template-thumb {
+  display: grid;
+  width: 86px;
+  height: 52px;
+  flex: 0 0 86px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #edf5ff, #f8fbff);
+}
+
+.northcharts-native-workspace .northcharts-template-thumb svg {
+  width: 100%;
+  height: 100%;
+}
+
+.northcharts-native-workspace .northcharts-template-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.northcharts-native-workspace .northcharts-template-copy strong {
+  overflow: hidden;
+  color: #263d5b;
+  font-size: .72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.northcharts-native-workspace .northcharts-template-copy small,
+.northcharts-native-workspace .northcharts-saved-template small {
+  color: #7290b0;
+  font-size: .59rem;
+}
+
+.northcharts-native-workspace .northcharts-template-favorite {
+  min-height: 27px;
+  width: 28px;
+  padding: 0;
+  border: 0;
+  color: #9cacc0;
+  background: transparent;
+}
+
+.northcharts-native-workspace .northcharts-template-favorite.active {
+  color: #deaa42;
+}
+
+.northcharts-native-workspace .northcharts-saved-template > div:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.northcharts-native-workspace .northcharts-saved-template strong {
+  overflow: hidden;
+  color: #263d5b;
+  font-size: .72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.northcharts-native-workspace .northcharts-saved-template p {
+  margin: 0;
+  color: #8495a9;
+  font-size: .61rem;
+}
+
+.northcharts-native-workspace .northcharts-saved-template > button {
+  min-height: 28px;
+  width: 30px;
+  padding: 0;
+  color: #6181a4;
+}
+
+.northcharts-native-workspace .northcharts-template-empty {
+  padding: 18px;
+  border: 1px dashed #d7e4f1;
+  border-radius: 9px;
+  color: #8192a8;
+  background: #fff;
+  font-size: .72rem;
+  text-align: center;
+}
+
+.northcharts-native-workspace .northcharts-template-detail {
+  align-self: start;
+  padding: 14px;
+  border: 1px solid #e0e9f3;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.northcharts-native-workspace .northcharts-template-category {
+  color: #3d7ab8;
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.northcharts-native-workspace .northcharts-template-detail h3 {
+  margin: 5px 0 4px;
+  color: #1c3453;
+  font-size: .89rem;
+  letter-spacing: -.03em;
+}
+
+.northcharts-native-workspace .northcharts-template-detail p {
+  margin: 0 0 9px;
+  color: #71839b;
+  font-size: .68rem;
+  line-height: 1.5;
+}
+
+.northcharts-native-workspace .northcharts-template-large-preview {
+  display: grid;
+  height: 110px;
+  place-items: center;
+  margin: 11px 0;
+  overflow: hidden;
+  border: 1px solid #e9f0f7;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #edf5ff, #fbfdff);
+}
+
+.northcharts-native-workspace .northcharts-template-large-preview svg {
+  width: 94%;
+  height: 90%;
+}
+
+.northcharts-native-workspace .northcharts-template-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 11px;
+}
+
+.northcharts-native-workspace .northcharts-template-tags span {
+  padding: 4px 7px;
+  border-radius: 20px;
+  color: #6c85a1;
+  background: #f0f5fb;
+  font-size: .57rem;
+}
+
+.northcharts-native-workspace .northcharts-template-primary,
+.northcharts-native-workspace .northcharts-template-secondary {
+  width: 100%;
+  min-height: 33px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  font-size: .66rem;
+}
+
+.northcharts-native-workspace .northcharts-template-primary {
+  border-color: #246fd0;
+  color: #fff;
+  background: #246fd0;
+}
+
+.northcharts-native-workspace .northcharts-template-primary:hover {
+  color: #fff;
+  background: #155ab4;
+}
+
+.northcharts-native-workspace .northcharts-template-secondary {
+  color: #49627f;
+  background: #fff;
+}
+
+.northcharts-native-workspace .northcharts-template-footnote {
+  padding-top: 9px;
+  margin: 9px 0 0 !important;
+  border-top: 1px solid #eaf0f6;
+  color: #8797aa !important;
+  font-size: .6rem !important;
+}
+
+.northcharts-native-workspace .northcharts-template-backdrop,
+.northcharts-native-workspace .northcharts-template-backdrop * {
+  box-sizing: border-box;
+}
+
+.northcharts-workspace-loading {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  color: #71839b;
+  font-size: .86rem;
+}
+
+@keyframes northcharts-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes northcharts-slide-in {
+  from { transform: translateX(18px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes northcharts-toast {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(.98); }
+  10%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 6px)) scale(.99); }
+}
+
+@media (max-width: 1200px) {
+  .northcharts-native-workspace .editor-header { gap: 7px; padding: 8px; }
+  .northcharts-native-workspace .northcharts-toolbar-button { padding-inline: 7px; }
+  .northcharts-native-workspace .editor-workspace { grid-template-columns: minmax(175px, 205px) minmax(280px, 1fr) minmax(225px, 260px); gap: 8px; padding: 10px; }
+  .northcharts-native-workspace .export-tools { gap: 4px; padding-left: 6px; }
+}
+
+@media (max-width: 960px) {
+  .northcharts-native-workspace .editor-header { flex-wrap: wrap; }
+  .northcharts-native-workspace .header-project-field { flex: 1; }
+  .northcharts-native-workspace .northcharts-header-controls { flex: 1 1 100%; }
+  .northcharts-native-workspace .editor-workspace { display: flex; flex-direction: column; align-items: stretch; overflow: auto; }
+  .northcharts-native-workspace .artefact-panel,
+  .northcharts-native-workspace .inspector-panel { position: static; flex: 0 0 auto; width: 100%; max-height: none; overflow: visible; }
+  .northcharts-native-workspace .editor-center-column { width: 100%; }
+  .northcharts-native-workspace .export-tools { display: flex; }
+  .northcharts-native-workspace .northcharts-template-content { grid-template-columns: minmax(0, 1fr) 220px; }
+}
+
+@media (max-width: 680px) {
+  .northcharts-native-workspace .editor-header { gap: 6px; }
+
+  .northcharts-native-workspace .header-project-field { flex: 1 1 100%; min-width: 100%; }
+  .northcharts-native-workspace .northcharts-header-controls { flex: 1 1 100%; justify-content: flex-end; }
+  .northcharts-native-workspace .export-tools { width: auto; padding: 0; border-top: 0; border-left: 1px solid #e6edf5; }
+  .northcharts-native-workspace .header-project-field input { width: 100%; max-width: none; }
+  .northcharts-native-workspace .northcharts-project-popover { left: auto; right: 0; }
+  .northcharts-native-workspace .northcharts-template-tools { grid-template-columns: 1fr; }
+  .northcharts-native-workspace .northcharts-template-content { display: flex; flex-direction: column; }
+  .northcharts-native-workspace .northcharts-template-detail { width: 100%; }
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace {
+  --surface: #363636;
+  --surface-muted: #303030;
+  --surface-blue: #414141;
+  --surface-blue-strong: #484848;
+  --text: #e2e2e2;
+  --text-muted: #b5b5b5;
+  --text-soft: #a0a0a0;
+  --border: #505050;
+  --border-strong: #626262;
+  --accent: #2860da;
+  --accent-strong: #3574ef;
+  --accent-text: #ffffff;
+  --danger: #e08b94;
+  --danger-surface: #493538;
+  --success: #78cba7;
+  --focus: #91aff8;
+  --shadow-soft: 0 8px 28px rgba(0, 0, 0, .24);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, .16), 0 14px 34px rgba(0, 0, 0, .12);
+  color-scheme: dark;
+  color: var(--text);
+  background: #282828;
+}
+
+:root[data-theme='dark'] .northcharts-shell {
+  background: #282828;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .editor-shell,
+  .editor-workspace,
+  .home-layout
+) {
+  color: var(--text);
+  background: #303030;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .app-header,
+  .panel,
+  .northcharts-project-popover,
+  .northcharts-template-drawer,
+  .northcharts-template-header,
+  .northcharts-template-card,
+  .northcharts-template-detail,
+  .northcharts-template-empty,
+  .northcharts-saved-template,
+  .northcharts-workspace-message,
+  .editor-message,
+  .home-sidebar,
+  .sidebar-bottom,
+  .metric-card,
+  .create-project-card,
+  .template-card,
+  .project-card,
+  .preview,
+  .data-grid-wrap
+) {
+  color: var(--text);
+  border-color: var(--border);
+  background-color: var(--surface);
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .northcharts-template-tools label,
+  .northcharts-template-tools select,
+  .northcharts-format-select select,
+  .header-project-field input,
+  input,
+  select,
+  textarea
+) {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background-color: #303030;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .home-main,
+  .editor-center-column,
+  .northcharts-template-content
+) {
+  color: var(--text);
+  background: transparent;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  h1,
+  h2,
+  h3,
+  h4,
+  strong,
+  .field,
+  .checkbox,
+  .header-project-field input,
+  .northcharts-project-copy strong,
+  .northcharts-template-copy strong,
+  .northcharts-saved-template strong,
+  .northcharts-template-detail h3,
+  .template-card h3,
+  .metric-card strong
+) {
+  color: var(--text);
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  p,
+  small,
+  .status,
+  .eyebrow,
+  .preview-meta,
+  .section-note,
+  .project-meta,
+  .northcharts-template-header p,
+  .northcharts-template-copy small,
+  .northcharts-saved-template p,
+  .northcharts-template-detail p,
+  .template-card p,
+  .header-project-field label,
+  .inspector-footnote p,
+  .versions-details summary small
+) {
+  color: var(--text-muted);
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace button:not(.primary):not(.northcharts-close-button),
+:root[data-theme='dark'] .northcharts-native-workspace .button:not(.primary) {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background-color: #3b3b3b;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace button:not(.primary):not(.northcharts-close-button):hover:not(:disabled),
+:root[data-theme='dark'] .northcharts-native-workspace .button:not(.primary):hover {
+  border-color: #777777;
+  background-color: #484848;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .northcharts-project-list > button,
+  .northcharts-popover-actions > button,
+  .northcharts-template-select,
+  .northcharts-template-tabs button,
+  .northcharts-template-favorite,
+  .northcharts-trash-toggle,
+  .side-nav a,
+  .side-nav button,
+  .artefact-list button
+) {
+  color: var(--text);
+  background: transparent;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .northcharts-project-list > button:hover,
+  .northcharts-popover-actions > button:hover,
+  .northcharts-trash-toggle:hover,
+  .side-nav a:hover,
+  .side-nav button:hover,
+  .artefact-list button:hover
+) {
+  background: #414141;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .northcharts-project-list > button.selected,
+  .northcharts-template-tabs button.active,
+  .artefact-list button[aria-pressed='true'],
+  .side-nav a.active
+) {
+  color: #b5caff;
+  border-color: #52658c;
+  background: #414141;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .northcharts-close-button,
+  .northcharts-close-button:hover
+) {
+  border-color: #70484c;
+  color: #f0a3aa;
+  background: #493538;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .northcharts-popover-actions,
+  .northcharts-trashed-list,
+  .northcharts-template-footnote,
+  .northcharts-template-tabs,
+  .export-tools,
+  .northcharts-close-actions,
+  .panel-separator,
+  .artefact-catalogue,
+  .home-footer
+) {
+  border-color: var(--border);
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .northcharts-template-thumb,
+  .northcharts-template-large-preview,
+  .northcharts-template-tags span,
+  .inspector-footnote,
+  .empty-data,
+  .empty-state,
+  .search-field,
+  .search-field kbd,
+  .metric-icon,
+  .metric-icon.blue,
+  .metric-icon.violet,
+  .create-icon,
+  .artefact-list .artefact-icon,
+  .artefact-list button[aria-pressed='true'] .artefact-icon,
+  .data-grid th
+) {
+  color: var(--text-muted);
+  border-color: var(--border);
+  background: #414141;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace table.data-grid th,
+:root[data-theme='dark'] .northcharts-native-workspace table.data-grid td,
+:root[data-theme='dark'] .northcharts-native-workspace table.data-grid input {
+  color: var(--text);
+  border-color: var(--border);
+  background-color: #363636;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace .northcharts-template-backdrop {
+  background: rgba(0, 0, 0, .62);
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace .northcharts-template-primary,
+:root[data-theme='dark'] .northcharts-native-workspace button.primary,
+:root[data-theme='dark'] .northcharts-native-workspace .button.primary {
+  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .northcharts-native-workspace .northcharts-template-backdrop,
+  .northcharts-native-workspace .northcharts-template-drawer { animation: none; }
+}
+
+/* Data Studio: extends the original data-table workflow without moving the editor panels. */
+.northcharts-native-workspace .data-studio { display: grid; gap: 12px; min-width: 0; }
+.northcharts-native-workspace .data-studio-tabs { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid #e6edf5; }
+.northcharts-native-workspace .data-studio-tab { min-height: 31px; padding: 5px 11px; border: 1px solid transparent; border-radius: 8px; color: #6d7f96; background: transparent; font-size: .74rem; font-weight: 750; }
+.northcharts-native-workspace .data-studio-tab.active { border-color: #d2e4f7; background: #edf5ff; color: #1d65ba; }
+.northcharts-native-workspace .data-studio-summary { display: flex; align-items: center; gap: 7px; margin-left: auto; color: #8998aa; font-size: .65rem; }
+.northcharts-native-workspace .data-studio-summary i { width: 3px; height: 3px; border-radius: 50%; background: #b7c4d3; }
+.northcharts-native-workspace .data-table-tools { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; margin: 0 0 9px; }
+.northcharts-native-workspace .data-table-tools label { display: grid; gap: 3px; color: #73849b; font-size: .65rem; font-weight: 750; }
+.northcharts-native-workspace .data-table-tools input, .northcharts-native-workspace .data-table-tools select { min-height: 32px; padding: 5px 8px; font-size: .72rem; }
+.northcharts-native-workspace .data-table-tools button { min-height: 32px; padding: 5px 9px; font-size: .67rem; }
+.northcharts-native-workspace .data-table-search { flex: 1 1 180px; max-width: 270px; }
+.northcharts-native-workspace .data-table-sort { flex: 0 1 180px; }
+.northcharts-native-workspace .data-table-count { margin-left: auto; padding-bottom: 6px; font-size: .68rem; }
+.northcharts-native-workspace .data-grid th select { width: 100%; min-width: 100px; padding: 4px 6px; font-size: .63rem; }
+.northcharts-native-workspace .data-grid th input { width: 100%; min-width: 100px; }
+.northcharts-native-workspace .data-profile-view, .northcharts-native-workspace .data-prepare-view { display: grid; gap: 12px; }
+.northcharts-native-workspace .data-quality-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.northcharts-native-workspace .data-quality-grid > div { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid #e4edf6; border-radius: 10px; background: #fbfdff; }
+.northcharts-native-workspace .data-quality-grid span, .northcharts-native-workspace .data-profile-stats span { color: #8696a9; font-size: .62rem; font-weight: 650; }
+.northcharts-native-workspace .data-quality-grid strong { color: #244261; font-size: 1.08rem; }
+.northcharts-native-workspace .data-profile-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.northcharts-native-workspace .data-profile-card { min-width: 0; padding: 11px; border: 1px solid #e3ebf4; border-radius: 10px; background: #fff; }
+.northcharts-native-workspace .data-profile-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.northcharts-native-workspace .data-profile-heading strong { overflow: hidden; color: #263f5e; font-size: .77rem; text-overflow: ellipsis; white-space: nowrap; }
+.northcharts-native-workspace .data-profile-heading > span { padding: 3px 6px; border-radius: 20px; background: #f0f5fb; color: #71849c; font-size: .57rem; font-weight: 750; }
+.northcharts-native-workspace .data-profile-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 8px; }
+.northcharts-native-workspace .data-profile-stats > div { display: grid; gap: 1px; min-width: 0; }
+.northcharts-native-workspace .data-profile-stats strong { overflow: hidden; color: #344c68; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+.northcharts-native-workspace .data-profile-category ol { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.northcharts-native-workspace .data-profile-category li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-top: 1px solid #f0f3f7; color: #61748b; font-size: .68rem; }
+.northcharts-native-workspace .data-profile-category li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.northcharts-native-workspace .data-profile-category li b { color: #334c68; }
+.northcharts-native-workspace .data-quality-note { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid #dceaf8; border-radius: 9px; background: #f6faff; }
+.northcharts-native-workspace .data-quality-note strong { color: #345778; font-size: .76rem; }
+.northcharts-native-workspace .data-quality-note span { color: #7c8fa5; font-size: .67rem; }
+.northcharts-native-workspace .data-prepare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.northcharts-native-workspace .data-prepare-card { display: grid; align-content: start; gap: 9px; min-width: 0; padding: 12px; border: 1px solid #e2eaf3; border-radius: 10px; background: #fff; }
+.northcharts-native-workspace .data-prepare-card h3 { margin: 0; color: #294563; font-size: .79rem; }
+.northcharts-native-workspace .data-prepare-card p { margin: -5px 0 0; color: #8292a6; font-size: .66rem; line-height: 1.45; }
+.northcharts-native-workspace .data-prepare-card .field { font-size: .68rem; }
+.northcharts-native-workspace .data-prepare-card input, .northcharts-native-workspace .data-prepare-card select { min-height: 33px; padding: 6px 8px; font-size: .72rem; }
+.northcharts-native-workspace .data-prepare-card button { min-height: 32px; padding: 6px 9px; font-size: .68rem; }
+.northcharts-native-workspace .formula-card { grid-column: 1 / -1; }
+.northcharts-native-workspace .formula-help { color: #7e8fa3; font-size: .64rem; }
+.northcharts-native-workspace .formula-help code { padding: 2px 4px; border-radius: 4px; background: #f1f5f9; color: #425a73; }
+.northcharts-native-workspace .data-recommendations { display: grid; gap: 7px; padding-top: 11px; border-top: 1px solid #e8eef5; }
+.northcharts-native-workspace .data-recommendations-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.northcharts-native-workspace .data-recommendations-heading strong { color: #405b78; font-size: .72rem; }
+.northcharts-native-workspace .data-recommendations-heading span { color: #95a2b2; font-size: .61rem; }
+.northcharts-native-workspace .data-recommendation-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.northcharts-native-workspace .data-recommendation { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; padding: 7px 9px; border: 1px solid #e4edf6; border-radius: 9px; background: #fbfdff; text-align: left; }
+.northcharts-native-workspace .data-recommendation > span { display: grid; gap: 1px; min-width: 0; }
+.northcharts-native-workspace .data-recommendation strong { color: #315575; font-size: .67rem; }
+.northcharts-native-workspace .data-recommendation small { color: #8494a8; font-size: .59rem; line-height: 1.35; }
+.northcharts-native-workspace .data-recommendation > b { flex: 0 0 auto; color: #3b81cb; font-size: .95rem; }
+@media (max-width: 820px) {
+  .northcharts-native-workspace .data-profile-list { grid-template-columns: 1fr; }
+  .northcharts-native-workspace .data-recommendation-list { grid-template-columns: 1fr; }
+  .northcharts-native-workspace .data-quality-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .northcharts-native-workspace .data-prepare-grid { grid-template-columns: 1fr; }
+  .northcharts-native-workspace .formula-card { grid-column: auto; }
+  .northcharts-native-workspace .data-studio-summary { width: 100%; margin-left: 0; }
+}
+
+.northcharts-native-workspace .inspector-advanced { margin: 2px 0; border: 1px solid #e3ebf4; border-radius: 9px; background: #fbfdff; }
+.northcharts-native-workspace .inspector-advanced > summary { padding: 9px 11px; color: #405b78; cursor: pointer; font-size: .72rem; font-weight: 750; }
+.northcharts-native-workspace .inspector-advanced-body { display: grid; gap: 8px; padding: 0 11px 10px; }
+.northcharts-native-workspace .inspector-axis-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.northcharts-native-workspace .inspector-axis-fields .field { min-width: 0; font-size: .66rem; }
+.northcharts-native-workspace .inspector-axis-fields input { min-width: 0; width: 100%; }
+.northcharts-native-workspace .inspector-advanced-body .status { margin: 0; font-size: .62rem; line-height: 1.4; }
+:root[data-theme='dark'] .northcharts-native-workspace .inspector-advanced { border-color: var(--border); background: var(--panel); }
+
+.northcharts-native-workspace .northcharts-add-artefact-backdrop {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(16, 34, 56, .48);
+  backdrop-filter: blur(5px);
+  animation: northcharts-fade-in .16s ease-out;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-dialog {
+  display: flex;
+  width: min(1040px, 96vw);
+  max-height: min(88dvh, 900px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #d7e3f0;
+  border-left: 4px solid #a9c9ef;
+  border-radius: 18px;
+  color: #203752;
+  background: #f8fbff;
+  box-shadow: 0 24px 80px rgba(12, 30, 52, .28);
+  animation: northcharts-dialog-in .18s ease-out;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 21px 24px 17px;
+  border-bottom: 1px solid #e2eaf3;
+  background: #fff;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-header .eyebrow {
+  color: #4d81b8;
+  font-size: .6rem;
+  font-weight: 850;
+  letter-spacing: .13em;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-header h2 {
+  margin: 5px 0 3px;
+  color: #1b3553;
+  font-size: 1.2rem;
+  letter-spacing: -.04em;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-header p {
+  max-width: 670px;
+  margin: 0;
+  color: #72859c;
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-header > button {
+  min-height: 31px;
+  flex: 0 0 auto;
+  padding: 5px 10px;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-content {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 16px;
+  padding: 17px 20px;
+  overflow: auto;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-preview,
+.northcharts-native-workspace .northcharts-add-artefact-data {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #e0e9f3;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #4d81b8;
+  font-size: .59rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-section-heading span {
+  color: #8495a9;
+  font-size: .6rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: capitalize;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-preview > svg {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-data h3 {
+  margin: 0 0 9px;
+  color: #253e5c;
+  font-size: .82rem;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-fields li {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  padding: 7px 8px;
+  border: 1px solid #e5edf6;
+  border-radius: 8px;
+  background: #f9fbfe;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-fields strong {
+  overflow: hidden;
+  color: #2a4563;
+  font-size: .67rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-fields span,
+.northcharts-native-workspace .northcharts-add-artefact-fields small {
+  color: #7a8da4;
+  font-size: .57rem;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-fields small {
+  color: #4380bd;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-table-wrap {
+  max-height: 190px;
+  overflow: auto;
+  border: 1px solid #e5edf5;
+  border-radius: 8px;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .63rem;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-table-wrap th,
+.northcharts-native-workspace .northcharts-add-artefact-table-wrap td {
+  max-width: 160px;
+  padding: 7px 8px;
+  border-bottom: 1px solid #edf1f6;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-table-wrap th {
+  position: sticky;
+  top: 0;
+  color: #526d89;
+  background: #f2f6fb;
+  font-size: .59rem;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-table-wrap td {
+  overflow: hidden;
+  color: #586d84;
+  text-overflow: ellipsis;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-note {
+  margin: 9px 0 0;
+  color: #788ba1;
+  font-size: .62rem;
+  line-height: 1.45;
+}
+
+.northcharts-native-workspace .northcharts-add-artefact-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 13px 20px;
+  border-top: 1px solid #e2eaf3;
+  background: #fff;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace .northcharts-add-artefact-backdrop {
+  background: rgba(0, 0, 0, .66);
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace :is(
+  .northcharts-add-artefact-dialog,
+  .northcharts-add-artefact-header,
+  .northcharts-add-artefact-preview,
+  .northcharts-add-artefact-data,
+  .northcharts-add-artefact-actions
+) {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace .northcharts-add-artefact-fields li {
+  border-color: var(--border);
+  background: #303030;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace .northcharts-add-artefact-table-wrap {
+  border-color: var(--border);
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace .northcharts-add-artefact-table-wrap th {
+  color: var(--text);
+  background: #414141;
+}
+
+:root[data-theme='dark'] .northcharts-native-workspace .northcharts-add-artefact-table-wrap td {
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+@keyframes northcharts-dialog-in {
+  from { opacity: 0; transform: translateY(7px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 760px) {
+  .northcharts-native-workspace .northcharts-add-artefact-backdrop { padding: 10px; }
+  .northcharts-native-workspace .northcharts-add-artefact-dialog { width: 100%; max-height: 94dvh; }
+  .northcharts-native-workspace .northcharts-add-artefact-content { grid-template-columns: 1fr; gap: 10px; padding: 12px; }
+  .northcharts-native-workspace .northcharts-add-artefact-header { padding: 16px; }
+  .northcharts-native-workspace .northcharts-add-artefact-actions { padding: 11px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .northcharts-native-workspace .northcharts-add-artefact-backdrop,
+  .northcharts-native-workspace .northcharts-add-artefact-dialog { animation: none; }
+}

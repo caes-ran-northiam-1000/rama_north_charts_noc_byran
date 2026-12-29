@@ -1,0 +1,11 @@
+{
+  "maxProjectBytes": 2097152,
+  "maxRecordsPerDataset": 10000,
+  "maxDatasetsPerProject": 20,
+  "maxFieldsPerDataset": 50,
+  "maxArtefactsPerProject": 100,
+  "maxItemsPerArtefact": 200,
+  "maxLabelLength": 120,
+  "maxNameLength": 120,
+  "maxCellTextLength": 500
+}
