@@ -1291,3 +1291,105 @@
   .northcharts-native-workspace .northcharts-add-artefact-backdrop,
   .northcharts-native-workspace .northcharts-add-artefact-dialog { animation: none; }
 }
+
+
+/* Project-wide overview */
+.northcharts-native-workspace .project-board-panel { min-width: 0; overflow: visible; }
+.northcharts-native-workspace .project-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.northcharts-native-workspace .project-board-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 3px 12px rgba(35, 74, 121, .035);
+}
+.northcharts-native-workspace .project-board-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.northcharts-native-workspace .project-board-card-header > div { display: grid; min-width: 0; gap: 2px; }
+.northcharts-native-workspace .project-board-card-header strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: .79rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.northcharts-native-workspace .project-board-card-header span { color: var(--text-muted); font-size: .65rem; }
+.northcharts-native-workspace .project-board-card-header button { flex: 0 0 auto; min-height: 30px; padding: 5px 9px; font-size: .68rem; }
+.northcharts-native-workspace .project-board-artwork { min-height: 180px; display: grid; place-items: center; padding: 9px; background: #fbfdff; }
+.northcharts-native-workspace .project-board-artwork svg { display: block; width: 100%; max-height: 340px; height: auto; background: #fff; }
+.northcharts-native-workspace .project-board-artwork.is-invalid { color: var(--danger); background: var(--danger-surface); }
+.northcharts-native-workspace .project-board-artwork p { max-width: 34ch; padding: 18px; text-align: center; font-size: .76rem; }
+.northcharts-native-workspace .project-board-empty {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 42px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.northcharts-native-workspace .project-board-empty strong { color: var(--text); font-size: .88rem; }
+.northcharts-native-workspace .project-board-empty span { font-size: .76rem; }
+
+/* Descriptive, explainable dataset findings */
+.northcharts-native-workspace .data-insights {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.northcharts-native-workspace .data-insights-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 9px;
+  color: var(--text-muted);
+  font-size: .67rem;
+}
+.northcharts-native-workspace .data-insights-heading > div { display: grid; gap: 2px; }
+.northcharts-native-workspace .data-insights-heading strong { color: var(--text); font-size: .81rem; }
+.northcharts-native-workspace .data-insights-heading span { font-size: .65rem; }
+.northcharts-native-workspace .data-insights-list { display: grid; gap: 7px; }
+.northcharts-native-workspace .data-insight {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-muted);
+}
+.northcharts-native-workspace .data-insight.warning { border-color: #ead7b8; background: #fffaf1; }
+.northcharts-native-workspace .data-insight-mark {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #346da9;
+  background: #e4effb;
+  font-size: .68rem;
+  font-weight: 800;
+}
+.northcharts-native-workspace .data-insight.warning .data-insight-mark { color: #98600f; background: #f8e9ca; }
+.northcharts-native-workspace .data-insight > div { min-width: 0; }
+.northcharts-native-workspace .data-insight strong { color: var(--text); font-size: .72rem; }
+.northcharts-native-workspace .data-insight p { margin: 2px 0 0; color: var(--text-muted); font-size: .68rem; line-height: 1.5; }
+.northcharts-native-workspace .northcharts-view-toggle { white-space: nowrap; }
+@media (max-width: 760px) {
+  .northcharts-native-workspace .project-board { grid-template-columns: 1fr; }
+}
